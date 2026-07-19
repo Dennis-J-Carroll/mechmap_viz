@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  /* config options here */
+  /* Vercel manages build output; no `output: standalone` needed (that was for Docker/Railway) */
   typescript: {
     ignoreBuildErrors: true,
   },
