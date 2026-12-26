@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useTransformerStore } from '@/lib/store';
 import { useProjects } from '@/hooks/useProjects';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Github, HelpCircle, LayoutGrid, AlignJustify, Layers, PenLine, BarChart3 } from 'lucide-react';
+import { Github, HelpCircle, LayoutGrid, AlignJustify, Layers, PenLine, BarChart3, Menu, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   Tooltip,
@@ -23,14 +23,24 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 
 export default function Home() {
-  const { isPanelOpen, setPanelOpen, syncFromProject, undo, redo, view, setView, batchMode, toggleBatchMode, circuitBuildMode, toggleCircuitBuildMode, activeCircuitId, setActiveCircuit } = useTransformerStore();
+  const { isPanelOpen, setPanelOpen, setConfigPanelOpen, syncFromProject, history, historyPointer, undo, redo, view, setView, batchMode, toggleBatchMode, circuitBuildMode, toggleCircuitBuildMode, activeCircuitId, setActiveCircuit } = useTransformerStore();
   const { currentProject } = useProjects();
   const { loadCircuits } = useCircuits();
   const isMobile = useIsMobile();
   const [mobileTab, setMobileTab] = useState<'viz' | 'notes' | 'stats'>('viz');
   const [circuitModalOpen, setCircuitModalOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   // Sync store when project changes
   useEffect(() => {
@@ -98,18 +108,20 @@ export default function Home() {
     <div className="h-[calc(100dvh-40px)] overflow-hidden bg-djc-navy text-slate-100 flex flex-col">
       {/* Header */}
       <header role="banner" className="border-b border-djc-border bg-djc-surface/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <LayeredNetworkIcon className="w-6 h-6 text-primary" />
-            <h1 className="text-lg font-bold">Mech Interp Viz</h1>
-            <span className="text-xs text-slate-500 hidden sm:inline">
+        <div className="container mx-auto grid grid-cols-[minmax(0,1fr)_auto_auto] xl:grid-cols-[auto_minmax(12rem,1fr)_auto_auto_auto] items-center gap-x-2 gap-y-2 px-4 py-2 xl:gap-x-3 xl:py-3">
+          <div className="flex min-w-0 items-center gap-2 xl:gap-3">
+            <LayeredNetworkIcon className="w-6 h-6 shrink-0 text-primary" />
+            <h1 className="whitespace-nowrap text-base font-bold xl:text-lg">Mech Interp Viz</h1>
+            <span className="hidden text-xs text-slate-500 2xl:inline">
               Mechanistic Interpretability Visualization
             </span>
-            <CircuitBuildBanner />
+            <div className="hidden xl:block"><CircuitBuildBanner /></div>
+          </div>
+          <div className="col-span-3 row-start-2 min-w-0 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:mx-2 xl:w-56">
             <SearchBar />
           </div>
-          
-          <div className="flex items-center gap-2">
+
+          <div className="hidden items-center gap-2 xl:col-start-3 xl:row-start-1 xl:flex">
             <div className="flex items-center gap-0.5 border border-[rgba(0,188,212,0.2)] rounded-md">
               <Button
                 variant="ghost"
@@ -144,13 +156,17 @@ export default function Home() {
               <Layers className="h-3.5 w-3.5" />
             </Button>
             <UndoRedo />
-            {/* Project Selector */}
+          </div>
+
+          <div className="col-start-2 row-start-1 xl:col-start-4">
             <ProjectSelector />
-            
+          </div>
+
+          <div className="hidden items-center gap-2 xl:col-start-5 xl:row-start-1 xl:flex">
             {/* Help Dialog */}
-            <Dialog>
+            <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="icon">
+                <Button variant="ghost" size="icon" aria-label="How to use">
                   <HelpCircle className="h-4 w-4" />
                 </Button>
               </DialogTrigger>
@@ -213,6 +229,77 @@ export default function Home() {
               </Tooltip>
             </TooltipProvider>
           </div>
+
+          <Sheet open={toolsOpen} onOpenChange={setToolsOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="col-start-3 row-start-1 h-11 w-11 xl:hidden"
+                aria-label="Open workspace tools"
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent className="w-[min(100vw,24rem)] overflow-y-auto p-4">
+              <SheetHeader className="p-0 pr-8">
+                <SheetTitle>Workspace tools</SheetTitle>
+                <SheetDescription>Views, annotations, and model settings</SheetDescription>
+              </SheetHeader>
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <p id="mobile-view-label" className="text-sm font-medium">View</p>
+                  <div role="group" aria-labelledby="mobile-view-label" className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant={view === 'flow' ? 'default' : 'outline'}
+                      className="h-11"
+                      aria-pressed={view === 'flow'}
+                      onClick={() => { setView('flow'); setToolsOpen(false); }}
+                    >
+                      <AlignJustify className="h-4 w-4" /> Flow
+                    </Button>
+                    <Button
+                      variant={view === 'heatmap' ? 'default' : 'outline'}
+                      className="h-11"
+                      aria-pressed={view === 'heatmap'}
+                      onClick={() => { setView('heatmap'); setToolsOpen(false); }}
+                    >
+                      <LayoutGrid className="h-4 w-4" /> Heatmap
+                    </Button>
+                  </div>
+                </div>
+                <Button
+                  variant={batchMode ? 'default' : 'outline'}
+                  className="h-11 w-full justify-start"
+                  aria-pressed={batchMode}
+                  onClick={() => { toggleBatchMode(); setToolsOpen(false); }}
+                >
+                  <Layers className="h-4 w-4" /> Batch annotation
+                </Button>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">History</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button variant="outline" className="h-11" disabled={historyPointer <= 0} onClick={() => { undo(); setToolsOpen(false); }}>Undo</Button>
+                    <Button variant="outline" className="h-11" disabled={historyPointer >= history.length - 1} onClick={() => { redo(); setToolsOpen(false); }}>Redo</Button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">More</p>
+                  <Button variant="outline" className="h-11 w-full justify-start" onClick={() => { setToolsOpen(false); setConfigPanelOpen(true); }}>
+                    <Settings className="h-4 w-4" /> Model settings
+                  </Button>
+                  <Button variant="outline" className="h-11 w-full justify-start" onClick={() => { setToolsOpen(false); setHelpOpen(true); }}>
+                    <HelpCircle className="h-4 w-4" /> How to use
+                  </Button>
+                  <Button variant="outline" className="h-11 w-full justify-start" asChild>
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                      <Github className="h-4 w-4" /> View on GitHub
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </header>
 
@@ -281,7 +368,7 @@ export default function Home() {
                 if (id === 'notes') setPanelOpen(true);
               }}
               className={cn(
-                'flex flex-col items-center gap-0.5 px-4 py-1 rounded-lg transition-colors',
+                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-4 py-1 transition-colors',
                 mobileTab === id ? 'text-[#00bcd4]' : 'text-slate-500 hover:text-slate-300'
               )}
               aria-current={mobileTab === id ? 'page' : undefined}
