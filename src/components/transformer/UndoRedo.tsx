@@ -11,10 +11,10 @@ import {
 } from '@/components/ui/tooltip';
 
 export function UndoRedo() {
-  const { history, historyPointer, undo, redo } = useTransformerStore();
+  const { history, historyPointer, isRestoring, undo, redo } = useTransformerStore();
 
-  const canUndo = historyPointer > 0;
-  const canRedo = historyPointer < history.length - 1;
+  const canUndo = !isRestoring && historyPointer > 0;
+  const canRedo = !isRestoring && historyPointer < history.length - 1;
 
   return (
     <TooltipProvider>

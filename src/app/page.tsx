@@ -5,7 +5,6 @@ import { useCircuits } from '@/hooks/useCircuits';
 import { TransformerVisualization, AnnotationPanel, ConfigPanel, Legend, Stats, ProjectSelector, LayeredNetworkIcon, UndoRedo, SearchBar, AutoBackupIndicator, MobileAnnotationDrawer, CircuitTemplates, CircuitBuildBanner } from '@/components/transformer';
 import { Button } from '@/components/ui/button';
 import { useTransformerStore } from '@/lib/store';
-import { useProjects } from '@/hooks/useProjects';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Github, HelpCircle, LayoutGrid, AlignJustify, Layers, PenLine, BarChart3, Menu, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -33,22 +32,21 @@ import {
 } from '@/components/ui/sheet';
 
 export default function Home() {
-  const { isPanelOpen, setPanelOpen, setConfigPanelOpen, syncFromProject, history, historyPointer, undo, redo, view, setView, batchMode, toggleBatchMode, circuitBuildMode, toggleCircuitBuildMode, activeCircuitId, setActiveCircuit } = useTransformerStore();
-  const { currentProject } = useProjects();
+  const { isPanelOpen, setPanelOpen, setConfigPanelOpen, currentProject, history, historyPointer, isRestoring, undo, redo, view, setView, batchMode, toggleBatchMode, circuitBuildMode, toggleCircuitBuildMode, activeCircuitId, setActiveCircuit } = useTransformerStore();
   const { loadCircuits } = useCircuits();
+  const projectId = currentProject?.id;
   const isMobile = useIsMobile();
   const [mobileTab, setMobileTab] = useState<'viz' | 'notes' | 'stats'>('viz');
   const [circuitModalOpen, setCircuitModalOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
-  // Sync store when project changes
+  // Load circuits when the shared project selection changes.
   useEffect(() => {
-    syncFromProject(currentProject);
-    if (currentProject) {
-      loadCircuits(currentProject.id);
+    if (projectId) {
+      loadCircuits(projectId);
     }
-  }, [currentProject, syncFromProject, loadCircuits]);
+  }, [projectId, loadCircuits]);
 
   // Announce helper for screen readers
   const announce = useCallback((msg: string) => {
@@ -220,7 +218,7 @@ export default function Home() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button variant="ghost" size="icon" asChild>
-                    <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                    <a href="https://github.com/Dennis-J-Carroll/mechmap_viz" target="_blank" rel="noopener noreferrer" aria-label="View Mech Interp Viz on GitHub">
                       <Github className="h-4 w-4" />
                     </a>
                   </Button>
@@ -279,9 +277,10 @@ export default function Home() {
                 <div className="space-y-2">
                   <p className="text-sm font-medium">History</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <Button variant="outline" className="h-11" disabled={historyPointer <= 0} onClick={() => { undo(); setToolsOpen(false); }}>Undo</Button>
-                    <Button variant="outline" className="h-11" disabled={historyPointer >= history.length - 1} onClick={() => { redo(); setToolsOpen(false); }}>Redo</Button>
+                    <Button variant="outline" className="h-11" disabled={isRestoring || historyPointer <= 0} onClick={() => { void undo(); setToolsOpen(false); }}>Undo</Button>
+                    <Button variant="outline" className="h-11" disabled={isRestoring || historyPointer >= history.length - 1} onClick={() => { void redo(); setToolsOpen(false); }}>Redo</Button>
                   </div>
+                  {currentProject && <p className="text-xs text-slate-400">Project changes save immediately. Undo and Redo are available for local annotations.</p>}
                 </div>
                 <div className="space-y-2">
                   <p className="text-sm font-medium">More</p>
@@ -292,7 +291,7 @@ export default function Home() {
                     <HelpCircle className="h-4 w-4" /> How to use
                   </Button>
                   <Button variant="outline" className="h-11 w-full justify-start" asChild>
-                    <a href="https://github.com" target="_blank" rel="noopener noreferrer">
+                    <a href="https://github.com/Dennis-J-Carroll/mechmap_viz" target="_blank" rel="noopener noreferrer">
                       <Github className="h-4 w-4" /> View on GitHub
                     </a>
                   </Button>

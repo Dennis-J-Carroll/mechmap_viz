@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { useTransformerStore } from '@/lib/store';
 import { useProjects } from '@/hooks/useProjects';
 import { PREDEFINED_TAGS, ImportanceLevel, Annotation, SelectedComponent } from '@/types/transformer';
@@ -42,7 +42,7 @@ function AnnotationForm({
   existingAnnotation?: Annotation;
 }) {
   const { addAnnotation, updateAnnotation, deleteAnnotation: localDeleteAnnotation, pushSnapshot } = useTransformerStore();
-  const { currentProject, saveAnnotation, deleteAnnotation: dbDeleteAnnotation } = useProjects();
+  const { currentProject, error: projectError, saveAnnotation, deleteAnnotation: dbDeleteAnnotation } = useProjects(false);
 
   // Initialize state from existing annotation (component remounts when key changes)
   const [notes, setNotes] = useState(existingAnnotation?.notes ?? '');
@@ -53,7 +53,7 @@ function AnnotationForm({
 
   // Save annotation
   const handleSave = useCallback(async () => {
-    pushSnapshot(); // snapshot BEFORE mutating
+    if (isSaving) return;
     setIsSaving(true);
     const annotationData: Annotation = {
       id: componentKey,
@@ -67,9 +67,9 @@ function AnnotationForm({
       updatedAt: new Date().toISOString(),
     };
 
+    pushSnapshot();
     if (currentProject) {
-      // Save to database
-      await saveAnnotation({
+      const saved = await saveAnnotation({
         componentType: selectedComponent.type,
         layerIndex: selectedComponent.layerIndex,
         headIndex: selectedComponent.headIndex,
@@ -77,30 +77,31 @@ function AnnotationForm({
         tags,
         importance,
       });
-      // Also update local state
-      if (existingAnnotation) {
-        updateAnnotation(componentKey, annotationData);
-      } else {
-        addAnnotation(annotationData);
+      if (!saved) {
+        setIsSaving(false);
+        return;
       }
     } else {
-      // Save locally only
       if (existingAnnotation) {
         updateAnnotation(componentKey, annotationData);
       } else {
         addAnnotation(annotationData);
       }
     }
+    pushSnapshot();
     setIsSaving(false);
-  }, [componentKey, selectedComponent, notes, tags, importance, existingAnnotation, currentProject, saveAnnotation, addAnnotation, updateAnnotation, pushSnapshot]);
+  }, [componentKey, selectedComponent, notes, tags, importance, existingAnnotation, currentProject, isSaving, saveAnnotation, addAnnotation, updateAnnotation, pushSnapshot]);
 
   // Delete annotation
   const handleDelete = useCallback(async () => {
-    pushSnapshot(); // snapshot BEFORE mutating
+    pushSnapshot();
     if (currentProject && existingAnnotation) {
-      await dbDeleteAnnotation(existingAnnotation.id);
+      const deleted = await dbDeleteAnnotation(existingAnnotation.id);
+      if (!deleted) return;
+    } else {
+      localDeleteAnnotation(componentKey);
     }
-    localDeleteAnnotation(componentKey);
+    pushSnapshot();
     setNotes('');
     setTags([]);
     setImportance('unknown');
@@ -160,14 +161,14 @@ function AnnotationForm({
 
       {/* Importance Selector */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-slate-300">
+        <label htmlFor="annotation-importance" className="text-sm font-medium text-slate-300">
           Importance Level
         </label>
         <Select
           value={importance}
           onValueChange={(value) => setImportance(value as ImportanceLevel)}
         >
-          <SelectTrigger>
+          <SelectTrigger id="annotation-importance">
             <SelectValue placeholder="Select importance" />
           </SelectTrigger>
           <SelectContent>
@@ -201,24 +202,21 @@ function AnnotationForm({
 
       {/* Tags */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-slate-300">
+        <label htmlFor="annotation-tags" className="text-sm font-medium text-slate-300">
           Tags
         </label>
         <div className="flex flex-wrap gap-1">
           {tags.map((tag) => (
-            <Badge
-              key={tag}
-              variant="secondary"
-              className="cursor-pointer hover:bg-slate-700"
-              onClick={() => handleRemoveTag(tag)}
-            >
-              {tag}
-              <X className="h-3 w-3 ml-1" />
+            <Badge key={tag} variant="secondary" asChild>
+              <button type="button" onClick={() => handleRemoveTag(tag)} aria-label={`Remove ${tag} tag`} className="hover:bg-slate-700">
+                {tag}
+                <X className="ml-1 h-3 w-3" />
+              </button>
             </Badge>
           ))}
         </div>
         <Select onValueChange={handleAddTag}>
-          <SelectTrigger>
+          <SelectTrigger id="annotation-tags">
             <SelectValue placeholder="Add predefined tag..." />
           </SelectTrigger>
           <SelectContent>
@@ -230,7 +228,9 @@ function AnnotationForm({
           </SelectContent>
         </Select>
         <div className="flex gap-2">
+          <label htmlFor="custom-tag" className="sr-only">Custom tag</label>
           <input
+            id="custom-tag"
             type="text"
             placeholder="Custom tag..."
             value={customTag}
@@ -246,6 +246,7 @@ function AnnotationForm({
             size="sm"
             variant="outline"
             onClick={handleAddCustomTag}
+            aria-label="Add custom tag"
           >
             <Plus className="h-3 w-3" />
           </Button>
@@ -254,10 +255,11 @@ function AnnotationForm({
 
       {/* Notes */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-slate-300">
+        <label htmlFor="annotation-notes" className="text-sm font-medium text-slate-300">
           Notes
         </label>
         <Textarea
+          id="annotation-notes"
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Document your findings..."
@@ -273,7 +275,7 @@ function AnnotationForm({
         {existingAnnotation && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="icon">
+              <Button variant="destructive" size="icon" aria-label="Delete annotation">
                 <Trash2 className="h-4 w-4" />
               </Button>
             </AlertDialogTrigger>
@@ -281,8 +283,9 @@ function AnnotationForm({
               <AlertDialogHeader>
                 <AlertDialogTitle>Delete Annotation</AlertDialogTitle>
                 <AlertDialogDescription>
-                  This action cannot be undone. The annotation, all tags, notes,
-                  and importance ratings will be permanently removed.
+                  {currentProject
+                    ? 'This action cannot be undone. The annotation, tags, notes, and importance rating will be permanently removed from the project.'
+                    : 'The local annotation will be removed. You can use Undo to restore it during this session.'}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -298,6 +301,7 @@ function AnnotationForm({
           </AlertDialog>
         )}
       </div>
+      {projectError && <p role="alert" className="text-sm text-red-400">{projectError}. Try again.</p>}
 
       {/* Timestamps */}
       {existingAnnotation && (
@@ -315,9 +319,11 @@ interface AnnotationPanelProps {
 }
 
 export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const {
     selectedComponent,
     annotations,
+    historyVersion,
     getAnnotationKey,
     isPanelOpen,
     setPanelOpen,
@@ -326,11 +332,6 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
     currentProject,
     activeCircuitId,
   } = useTransformerStore();
-
-  // When a circuit is active, show CircuitPanel instead (not in embedded mode)
-  if (activeCircuitId && !embedded) {
-    return <CircuitPanel />;
-  }
 
   const [importError, setImportError] = useState('');
 
@@ -376,6 +377,11 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
     event.target.value = '';
   }, [importAnnotations]);
 
+  // All hooks run before switching the panel to circuit mode.
+  if (activeCircuitId && !embedded) {
+    return <CircuitPanel />;
+  }
+
   // Shared content and footer used in both normal and embedded modes
   const panelContent = (
     <div className="p-4 space-y-4">
@@ -388,7 +394,7 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
 
       {selectedComponent && key ? (
         <AnnotationForm
-          key={key} // Key causes remount when selection changes
+          key={`${key}:${historyVersion}`}
           componentKey={key}
           selectedComponent={selectedComponent}
           existingAnnotation={currentAnnotation}
@@ -416,25 +422,23 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
           <Download className="h-3 w-3 mr-1" />
           Export Local
         </Button>
-        <label className="flex-1">
-          <input
-            type="file"
-            accept=".json"
-            onChange={handleImport}
-            className="hidden"
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            className="w-full"
-            asChild
-          >
-            <span>
-              <Upload className="h-3 w-3 mr-1" />
-              Import
-            </span>
-          </Button>
-        </label>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          onChange={handleImport}
+          className="hidden"
+          tabIndex={-1}
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <Upload className="h-3 w-3 mr-1" />
+          Import
+        </Button>
       </div>
       <p className="text-xs text-slate-500 text-center">
         Use Projects for database sync
@@ -478,6 +482,7 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
           variant="ghost"
           size="icon"
           onClick={() => setPanelOpen(false)}
+          aria-label="Close annotations"
         >
           <X className="h-4 w-4" />
         </Button>

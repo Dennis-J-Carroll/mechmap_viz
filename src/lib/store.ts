@@ -9,6 +9,7 @@ import {
   CreateCircuitInput,
 } from '@/types/transformer';
 import { DbAnnotation, ProjectWithAnnotations } from '@/types/api';
+import { toast } from '@/hooks/use-toast';
 
 interface TransformerStore {
   // Configuration (local, for UI purposes)
@@ -47,6 +48,7 @@ interface TransformerStore {
   // History slice — undo/redo
   history: Record<string, Annotation>[];
   historyPointer: number;
+  historyVersion: number;
   isDirty: boolean;
   isRestoring: boolean;
   pushSnapshot: () => void;
@@ -176,12 +178,20 @@ export const useTransformerStore = create<TransformerStore>()(
 
       // Project sync
       currentProject: null,
-      setCurrentProject: (project) => set({ currentProject: project }),
+      setCurrentProject: (project) => get().syncFromProject(project),
       syncFromProject: (project) => {
         if (!project) {
-          set({ 
-            currentProject: null, 
+          set({
+            currentProject: null,
             annotations: {},
+            selectedComponent: null,
+            isPanelOpen: false,
+            circuits: [],
+            activeCircuitId: null,
+            history: [],
+            historyPointer: -1,
+            historyVersion: get().historyVersion + 1,
+            isDirty: false,
             config: {
               modelName: 'GPT-2 Small',
               numLayers: 12,
@@ -198,9 +208,12 @@ export const useTransformerStore = create<TransformerStore>()(
           localAnnotations[key] = dbToLocalAnnotation(dbAnnotation);
         }
 
+        const isNewProject = get().currentProject?.id !== project.id;
         set({
           currentProject: project,
           annotations: localAnnotations,
+          isDirty: false,
+          ...(isNewProject ? { circuits: [], activeCircuitId: null, selectedComponent: null, isPanelOpen: false, history: [], historyPointer: -1, historyVersion: get().historyVersion + 1 } : {}),
           config: {
             modelName: project.modelName,
             numLayers: project.numLayers,
@@ -247,13 +260,15 @@ export const useTransformerStore = create<TransformerStore>()(
       // History slice
       history: [],
       historyPointer: -1,
+      historyVersion: 0,
       isDirty: false,
       isRestoring: false,
 
       pushSnapshot: () => {
         const state = get();
-        if (state.isRestoring) return;
+        if (state.isRestoring || state.currentProject) return;
         const snapshot = structuredClone(state.annotations);
+        if (state.historyPointer >= 0 && JSON.stringify(state.history[state.historyPointer]) === JSON.stringify(snapshot)) return;
         const stack = state.history.slice(0, state.historyPointer + 1);
         stack.push(snapshot);
         const trimmed = stack.length > 20 ? stack.slice(stack.length - 20) : stack;
@@ -262,30 +277,23 @@ export const useTransformerStore = create<TransformerStore>()(
 
       undo: () => {
         const { history, historyPointer, currentProject } = get();
-        if (historyPointer <= 0) return;
+        if (currentProject || historyPointer <= 0) return;
         const newPointer = historyPointer - 1;
-        const snapshot = structuredClone(history[newPointer]);
         set({
-          annotations: snapshot,
+          annotations: structuredClone(history[newPointer]),
           historyPointer: newPointer,
-          isRestoring: true,
-          isDirty: currentProject !== null,
+          historyVersion: get().historyVersion + 1,
         });
-        set({ isRestoring: false });
       },
-
       redo: () => {
         const { history, historyPointer, currentProject } = get();
-        if (historyPointer >= history.length - 1) return;
+        if (currentProject || historyPointer >= history.length - 1) return;
         const newPointer = historyPointer + 1;
-        const snapshot = structuredClone(history[newPointer]);
         set({
-          annotations: snapshot,
+          annotations: structuredClone(history[newPointer]),
           historyPointer: newPointer,
-          isRestoring: true,
-          isDirty: currentProject !== null,
+          historyVersion: get().historyVersion + 1,
         });
-        set({ isRestoring: false });
       },
 
       // Filter slice
@@ -392,7 +400,7 @@ export const useTransformerStore = create<TransformerStore>()(
       },
 
       applyBatchAnnotation: async ({ importance, tag }) => {
-        const { batchSelected, annotations, pushSnapshot, addAnnotation, updateAnnotation, currentProject } = get();
+        const { batchSelected, annotations, pushSnapshot, addAnnotation, updateAnnotation, currentProject, syncFromProject } = get();
         pushSnapshot();
         const now = new Date().toISOString();
         const results = await Promise.allSettled(
@@ -440,9 +448,22 @@ export const useTransformerStore = create<TransformerStore>()(
           })
         );
         const failed = results.filter((r) => r.status === 'rejected').length;
+        if (currentProject) {
+          try {
+            const response = await fetch(`/api/projects/${currentProject.id}`, { cache: 'no-store' });
+            if (!response.ok) throw new Error('Failed to reload project');
+            const project = await response.json();
+            if (get().currentProject?.id === currentProject.id) syncFromProject(project);
+          } catch {
+            if (get().currentProject?.id === currentProject.id) {
+              set({ isDirty: true });
+              toast({ title: 'Project could not be refreshed', description: 'Reload the project to check which batch changes were saved.', variant: 'destructive' });
+            }
+          }
+        }
+        pushSnapshot();
         if (failed > 0) {
-          const { toast } = await import('sonner');
-          toast.error(`${failed} component${failed > 1 ? 's' : ''} failed to save`);
+          toast({ title: `${failed} component${failed === 1 ? '' : 's'} could not be saved`, description: 'The project shows the changes that succeeded.', variant: 'destructive' });
         }
       },
 

@@ -56,6 +56,7 @@ export function ProjectSelector() {
     projects,
     currentProject,
     isLoading,
+    error,
     createProject,
     loadProject,
     deleteProject,
@@ -133,6 +134,7 @@ export function ProjectSelector() {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
+          {error && <p role="alert" className="px-2 py-2 text-xs text-red-400">{error}. Try again.</p>}
           <div className="truncate px-2 py-2 text-xs text-slate-400 xl:hidden">
             {currentProject ? currentProject.name : 'No project selected'}
           </div>
@@ -232,12 +234,12 @@ export function ProjectSelector() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Model Preset</Label>
+              <Label htmlFor="project-model-preset">Model Preset</Label>
               <Select
                 value={newProject.modelName}
                 onValueChange={handlePresetChange}
               >
-                <SelectTrigger>
+                <SelectTrigger id="project-model-preset">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -284,6 +286,7 @@ export function ProjectSelector() {
               </div>
             </div>
           </div>
+          {error && <p role="alert" className="text-sm text-red-400">{error}. Try again.</p>}
           <DialogFooter>
             <Button
               variant="outline"

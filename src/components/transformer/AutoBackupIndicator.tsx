@@ -12,21 +12,16 @@ function timeAgo(date: Date): string {
 
 export function AutoBackupIndicator() {
   const { currentProject, isDirty } = useTransformerStore();
-  const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [, forceUpdate] = useState(0);
+  const savedAt = currentProject
+    ? new Date([currentProject.updatedAt, ...currentProject.annotations.map((annotation) => annotation.updatedAt)].sort().at(-1)!)
+    : null;
 
   // Update the "X ago" text every 30s
   useEffect(() => {
     const id = setInterval(() => forceUpdate((n) => n + 1), 30_000);
     return () => clearInterval(id);
   }, []);
-
-  // Track when isDirty goes false = just saved
-  useEffect(() => {
-    if (!isDirty && currentProject) {
-      setSavedAt(new Date());
-    }
-  }, [isDirty, currentProject]);
 
   if (!currentProject) return null;
 

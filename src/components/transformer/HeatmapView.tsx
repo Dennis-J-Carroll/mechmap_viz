@@ -35,6 +35,7 @@ export function HeatmapView({ layoutRef: externalLayoutRef }: HeatmapViewProps =
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasWrapRef = useRef<HTMLDivElement>(null);
   const internalLayoutRef = useRef<HeatmapLayout | null>(null);
+  const [layout, setLayout] = useState<HeatmapLayout | null>(null);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [cssDims, setCssDims] = useState({ w: 0, h: 0 });
 
@@ -72,6 +73,7 @@ export function HeatmapView({ layoutRef: externalLayoutRef }: HeatmapViewProps =
 
     const layout: HeatmapLayout = { offsetX, offsetY, cellSize, numLayers, numHeadsPerLayer };
     internalLayoutRef.current = layout;
+    setLayout(layout);
     if (externalLayoutRef) externalLayoutRef.current = layout;
 
     // Draw cells
@@ -195,7 +197,7 @@ export function HeatmapView({ layoutRef: externalLayoutRef }: HeatmapViewProps =
           className="absolute inset-0 cursor-pointer"
         />
         <CircuitOverlay
-          layout={internalLayoutRef.current}
+          layout={layout}
           width={cssDims.w}
           height={cssDims.h}
         />
