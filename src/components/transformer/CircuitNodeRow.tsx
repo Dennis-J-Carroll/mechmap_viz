@@ -48,35 +48,40 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
       {/* Header */}
       <div className="flex items-center gap-1.5">
         <button
+          type="button"
           {...attributes}
           {...listeners}
-          className="text-slate-600 hover:text-slate-400 cursor-grab active:cursor-grabbing"
+          className="text-slate-400 hover:text-slate-200 cursor-grab active:cursor-grabbing"
           aria-label="Drag to reorder"
         >
-          <GripVertical className="h-3.5 w-3.5" />
+          <GripVertical className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
-        <span className="text-[10px] text-slate-600 w-4">{index}</span>
+        <span className="text-xs text-slate-400 w-4">{index}</span>
         <span
           className={cn(
             'font-mono text-xs flex-1',
-            isAssigned ? 'text-[#00bcd4]' : 'text-slate-500 italic'
+            isAssigned ? 'text-[#00bcd4]' : 'text-slate-300 italic'
           )}
         >
           {label}
         </span>
         <button
+          type="button"
           onClick={() => onRemove(index)}
-          className="text-slate-600 hover:text-red-400 transition-colors"
+          className="text-slate-400 hover:text-red-400 transition-colors"
           aria-label="Remove node"
         >
-          <Trash2 className="h-3 w-3" />
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
 
       {/* Role + signal type */}
       <div className="grid grid-cols-2 gap-1">
         <Select value={node.role ?? ''} onValueChange={(v) => update({ role: v })}>
-          <SelectTrigger className="h-6 text-[10px] bg-slate-800 border-slate-700">
+          <SelectTrigger
+            aria-label={`Node ${index} role`}
+            className="h-7 w-full text-xs bg-slate-800 border-slate-700"
+          >
             <SelectValue placeholder="Role" />
           </SelectTrigger>
           <SelectContent>
@@ -89,7 +94,10 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
         </Select>
 
         <Select value={node.signalType ?? ''} onValueChange={(v) => update({ signalType: v })}>
-          <SelectTrigger className="h-6 text-[10px] bg-slate-800 border-slate-700">
+          <SelectTrigger
+            aria-label={`Node ${index} signal type`}
+            className="h-7 w-full text-xs bg-slate-800 border-slate-700"
+          >
             <SelectValue placeholder="Signal" />
           </SelectTrigger>
           <SelectContent>
@@ -103,10 +111,11 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
       </div>
 
       {/* Patching scores */}
-      <div className="flex items-center gap-2 text-[10px]">
-        <span className="text-slate-600 w-4">D:</span>
+      <div className="flex items-center gap-2 text-xs">
+        <span className="text-slate-300 w-4">D:</span>
         <Input
           type="number"
+          aria-label={`Node ${index} denoising score`}
           min={0}
           max={1}
           step={0.01}
@@ -114,7 +123,7 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
           onChange={(e) =>
             update({ denoisingScore: e.target.value ? parseFloat(e.target.value) : undefined })
           }
-          className="h-5 w-14 text-[10px] bg-slate-800 border-slate-700 px-1"
+          className="h-6 w-14 text-xs bg-slate-800 border-slate-700 px-1"
           placeholder="0.0"
         />
         <div className="flex-1 h-1 bg-slate-700 rounded-full overflow-hidden">
@@ -123,9 +132,10 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
             style={{ width: `${(node.denoisingScore ?? 0) * 100}%` }}
           />
         </div>
-        <span className="text-slate-600 w-4">N:</span>
+        <span className="text-slate-300 w-4">N:</span>
         <Input
           type="number"
+          aria-label={`Node ${index} noising score`}
           min={0}
           max={1}
           step={0.01}
@@ -133,7 +143,7 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
           onChange={(e) =>
             update({ noisingScore: e.target.value ? parseFloat(e.target.value) : undefined })
           }
-          className="h-5 w-14 text-[10px] bg-slate-800 border-slate-700 px-1"
+          className="h-6 w-14 text-xs bg-slate-800 border-slate-700 px-1"
           placeholder="0.0"
         />
         <div className="flex-1 h-1 bg-slate-700 rounded-full overflow-hidden">
@@ -145,17 +155,19 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
       </div>
 
       {/* AND/OR edge label */}
-      <div className="flex items-center gap-1.5 text-[10px]">
-        <span className="text-slate-600">next:</span>
+      <div className="flex items-center gap-1.5 text-xs">
+        <span className="text-slate-300">next:</span>
         {(['and', 'or', undefined] as const).map((v) => (
           <button
             key={String(v)}
+            type="button"
             onClick={() => update({ connectionType: v })}
+            aria-pressed={node.connectionType === v}
             className={cn(
-              'px-1.5 py-0.5 rounded border text-[9px] transition-all',
+              'px-1.5 py-0.5 rounded border text-xs transition-all',
               node.connectionType === v
-                ? 'border-[#00bcd4] text-[#00bcd4] bg-[rgba(0,188,212,0.1)]'
-                : 'border-slate-700 text-slate-500 hover:border-slate-500'
+                ? 'border-[#00bcd4] text-[#00bcd4] bg-[rgba(0,188,212,0.12)]'
+                : 'border-slate-600 text-slate-300 hover:border-slate-400'
             )}
           >
             {v ?? '—'}

@@ -13,7 +13,7 @@ import {
 import { PREDEFINED_TAGS } from '@/types/transformer';
 
 export function BatchToolbar() {
-  const { batchSelected, applyBatchAnnotation, clearBatch, pushSnapshot, deleteAnnotation } = useTransformerStore();
+  const { batchSelected, applyBatchAnnotation, clearBatch, pushSnapshot, commitSnapshot, deleteAnnotation } = useTransformerStore();
 
   if (batchSelected.size < 2) return null;
 
@@ -28,16 +28,17 @@ export function BatchToolbar() {
   const handleDeleteAll = () => {
     pushSnapshot();
     batchSelected.forEach((key) => deleteAnnotation(key));
+    commitSnapshot();
     clearBatch();
   };
 
   return (
-    <div className="sticky top-0 z-10 flex items-center gap-2 px-3 py-2 bg-slate-900/95 border-b border-[rgba(0,188,212,0.3)] backdrop-blur-sm">
+    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 px-3 py-2 bg-slate-900/95 border-b border-[rgba(0,188,212,0.3)] backdrop-blur-sm">
       <span className="text-xs text-[#00bcd4] font-medium">{batchSelected.size} selected</span>
-      <span className="text-slate-700">|</span>
+      <span className="text-slate-600" aria-hidden="true">|</span>
 
       <Select onValueChange={handleSetImportance}>
-        <SelectTrigger className="h-7 w-32 text-xs">
+        <SelectTrigger className="h-8 w-36 text-xs" aria-label="Batch importance level">
           <SelectValue placeholder="Set importance" />
         </SelectTrigger>
         <SelectContent>
@@ -49,7 +50,7 @@ export function BatchToolbar() {
       </Select>
 
       <Select onValueChange={handleAddTag}>
-        <SelectTrigger className="h-7 w-36 text-xs">
+        <SelectTrigger className="h-8 w-36 text-xs" aria-label="Batch add tag">
           <SelectValue placeholder="Add tag" />
         </SelectTrigger>
         <SelectContent>
@@ -61,15 +62,15 @@ export function BatchToolbar() {
 
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button variant="destructive" size="sm" className="h-7 text-xs">
+          <Button variant="destructive" size="sm" className="h-8 text-xs">
             Delete all
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {batchSelected.size} annotations?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone. All selected annotations will be permanently removed.
+            <AlertDialogDescription className="text-slate-300">
+              All selected annotations will be removed. Local changes can be reversed with Undo (Ctrl+Z).
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -84,8 +85,8 @@ export function BatchToolbar() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={clearBatch}>
-        <X className="h-3 w-3 mr-1" /> Clear
+      <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={clearBatch}>
+        <X className="h-3 w-3 mr-1" aria-hidden="true" /> Clear
       </Button>
     </div>
   );

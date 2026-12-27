@@ -107,8 +107,8 @@ export function HeatmapView({ layoutRef: externalLayoutRef }: HeatmapViewProps =
     }
 
     // Row labels
-    const fontSize = Math.max(8, Math.min(11, cellSize * 0.45));
-    ctx.fillStyle = '#475569';
+    const fontSize = Math.max(9, Math.min(11, cellSize * 0.45));
+    ctx.fillStyle = '#94a3b8';
     ctx.font = `${fontSize}px monospace`;
     ctx.textAlign = 'right';
     for (let l = 0; l < numLayers; l++) {
@@ -117,7 +117,7 @@ export function HeatmapView({ layoutRef: externalLayoutRef }: HeatmapViewProps =
 
     // Column labels
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#334155';
+    ctx.fillStyle = '#94a3b8';
     for (let c = 0; c < cols; c++) {
       const label = c === numHeadsPerLayer ? 'MLP' : `H${c}`;
       ctx.fillText(label, offsetX + c * cellSize + cellSize / 2, offsetY - 6);

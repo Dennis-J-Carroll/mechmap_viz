@@ -23,9 +23,9 @@ export function CircuitList({ onNewCircuit }: CircuitListProps) {
   return (
     <div className="bg-slate-800/50 rounded-lg p-3 space-y-2">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-medium text-slate-300 uppercase tracking-wider">
+        <h2 className="text-xs font-medium text-slate-300 uppercase tracking-wider">
           Circuits
-        </h3>
+        </h2>
         <Button
           variant="ghost"
           size="icon"
@@ -39,7 +39,7 @@ export function CircuitList({ onNewCircuit }: CircuitListProps) {
       </div>
 
       {circuits.length === 0 && (
-        <p className="text-[10px] text-slate-600 text-center py-2">
+        <p className="text-xs text-slate-300 text-center py-2">
           No circuits yet. Press C to create one.
         </p>
       )}
@@ -50,12 +50,13 @@ export function CircuitList({ onNewCircuit }: CircuitListProps) {
           return (
             <button
               key={circuit.id}
+              type="button"
               onClick={() => setActiveCircuit(isActive ? null : circuit.id)}
               className={cn(
                 'w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs transition-all text-left',
                 isActive
-                  ? 'border-l-2 border-[#00bcd4] bg-[rgba(0,188,212,0.08)] text-slate-200'
-                  : 'border-l-2 border-transparent text-slate-400 hover:bg-slate-700/50'
+                  ? 'border-l-2 border-[#00bcd4] bg-[rgba(0,188,212,0.08)] text-slate-100'
+                  : 'border-l-2 border-transparent text-slate-300 hover:bg-slate-700/50'
               )}
             >
               <span
@@ -63,13 +64,13 @@ export function CircuitList({ onNewCircuit }: CircuitListProps) {
                 style={{ background: circuit.color }}
               />
               <span className="flex-1 truncate">{circuit.name}</span>
-              <span className="text-[9px] text-slate-600 flex-shrink-0">
+              <span className="text-xs text-slate-400 flex-shrink-0">
                 {circuit.circuitType}
               </span>
               <span
                 className={cn(
                   'w-1.5 h-1.5 rounded-full flex-shrink-0',
-                  CONFIDENCE_COLORS[circuit.confidence] ?? 'bg-slate-600'
+                  CONFIDENCE_COLORS[circuit.confidence] ?? 'bg-slate-400'
                 )}
                 title={circuit.confidence}
               />

@@ -47,9 +47,11 @@ interface TransformerStore {
   // History slice — undo/redo
   history: Record<string, Annotation>[];
   historyPointer: number;
+  historyVersion: number;
   isDirty: boolean;
   isRestoring: boolean;
   pushSnapshot: () => void;
+  commitSnapshot: () => void;
   undo: () => void;
   redo: () => void;
 
@@ -179,15 +181,23 @@ export const useTransformerStore = create<TransformerStore>()(
       setCurrentProject: (project) => set({ currentProject: project }),
       syncFromProject: (project) => {
         if (!project) {
-          set({ 
-            currentProject: null, 
-            annotations: {},
-            config: {
-              modelName: 'GPT-2 Small',
-              numLayers: 12,
-              numHeadsPerLayer: 12,
-            }
-          });
+          // Only clear annotations if transitioning away from a loaded DB project;
+          // preserve local persisted annotations on initial mount.
+          if (get().currentProject !== null) {
+            set({
+              currentProject: null,
+              annotations: {},
+              history: [],
+              historyPointer: -1,
+              historyVersion: get().historyVersion + 1,
+              isDirty: false,
+              config: {
+                modelName: 'GPT-2 Small',
+                numLayers: 12,
+                numHeadsPerLayer: 12,
+              },
+            });
+          }
           return;
         }
 
@@ -201,6 +211,10 @@ export const useTransformerStore = create<TransformerStore>()(
         set({
           currentProject: project,
           annotations: localAnnotations,
+          history: [],
+          historyPointer: -1,
+          historyVersion: get().historyVersion + 1,
+          isDirty: false,
           config: {
             modelName: project.modelName,
             numLayers: project.numLayers,
@@ -225,7 +239,12 @@ export const useTransformerStore = create<TransformerStore>()(
         try {
           const data = JSON.parse(json);
           if (data.annotations) {
-            set({ annotations: data.annotations });
+            get().pushSnapshot();
+            set((state) => ({
+              annotations: data.annotations,
+              historyVersion: state.historyVersion + 1,
+            }));
+            get().commitSnapshot();
           }
           if (data.config) {
             set({ config: data.config });
@@ -247,45 +266,68 @@ export const useTransformerStore = create<TransformerStore>()(
       // History slice
       history: [],
       historyPointer: -1,
+      historyVersion: 0,
       isDirty: false,
       isRestoring: false,
 
       pushSnapshot: () => {
         const state = get();
         if (state.isRestoring) return;
-        const snapshot = structuredClone(state.annotations);
+        const before = structuredClone(state.annotations);
+        if (state.history.length === 0 || state.historyPointer < 0) {
+          set({ history: [before], historyPointer: 0 });
+          return;
+        }
         const stack = state.history.slice(0, state.historyPointer + 1);
-        stack.push(snapshot);
-        const trimmed = stack.length > 20 ? stack.slice(stack.length - 20) : stack;
+        stack[stack.length - 1] = before;
+        set({ history: stack, historyPointer: stack.length - 1 });
+      },
+
+      commitSnapshot: () => {
+        const state = get();
+        if (state.isRestoring) return;
+        const after = structuredClone(state.annotations);
+        const base =
+          state.history.length === 0 || state.historyPointer < 0
+            ? []
+            : state.history.slice(0, state.historyPointer + 1);
+        base.push(after);
+        // Keep up to 20 undo steps plus the current state
+        const trimmed = base.length > 21 ? base.slice(base.length - 21) : base;
         set({ history: trimmed, historyPointer: trimmed.length - 1 });
+        get().applyFilters();
       },
 
       undo: () => {
-        const { history, historyPointer, currentProject } = get();
+        const { history, historyPointer, currentProject, historyVersion } = get();
         if (historyPointer <= 0) return;
         const newPointer = historyPointer - 1;
         const snapshot = structuredClone(history[newPointer]);
         set({
           annotations: snapshot,
           historyPointer: newPointer,
+          historyVersion: historyVersion + 1,
           isRestoring: true,
           isDirty: currentProject !== null,
         });
         set({ isRestoring: false });
+        get().applyFilters();
       },
 
       redo: () => {
-        const { history, historyPointer, currentProject } = get();
+        const { history, historyPointer, currentProject, historyVersion } = get();
         if (historyPointer >= history.length - 1) return;
         const newPointer = historyPointer + 1;
         const snapshot = structuredClone(history[newPointer]);
         set({
           annotations: snapshot,
           historyPointer: newPointer,
+          historyVersion: historyVersion + 1,
           isRestoring: true,
           isDirty: currentProject !== null,
         });
         set({ isRestoring: false });
+        get().applyFilters();
       },
 
       // Filter slice
@@ -392,7 +434,7 @@ export const useTransformerStore = create<TransformerStore>()(
       },
 
       applyBatchAnnotation: async ({ importance, tag }) => {
-        const { batchSelected, annotations, pushSnapshot, addAnnotation, updateAnnotation, currentProject } = get();
+        const { batchSelected, annotations, pushSnapshot, commitSnapshot, addAnnotation, updateAnnotation, currentProject } = get();
         pushSnapshot();
         const now = new Date().toISOString();
         const results = await Promise.allSettled(
@@ -439,6 +481,7 @@ export const useTransformerStore = create<TransformerStore>()(
             }
           })
         );
+        commitSnapshot();
         const failed = results.filter((r) => r.status === 'rejected').length;
         if (failed > 0) {
           const { toast } = await import('sonner');

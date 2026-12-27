@@ -76,7 +76,7 @@ export function AttentionHead({ layerIndex, headIndex }: AttentionHeadProps) {
                 : undefined
             }
             className={cn(
-              'relative w-7 h-7 rounded-full transition-all duration-200',
+              'relative w-8 h-8 rounded-full transition-all duration-200',
               'border-2 flex items-center justify-center',
               'hover:scale-110 hover:shadow-lg',
               'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background',
@@ -98,7 +98,7 @@ export function AttentionHead({ layerIndex, headIndex }: AttentionHeadProps) {
               isBatchSelected && 'border-dashed border-[#00bcd4] border-2',
             )}
           >
-            <span className="text-[8px] font-mono text-slate-300">
+            <span className="text-[11px] leading-none font-mono text-slate-200">
               {headIndex}
             </span>
           </button>

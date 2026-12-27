@@ -18,7 +18,7 @@ export function TransformerLayer({ layerIndex, isLast }: TransformerLayerProps) 
     <div id={`layer-${layerIndex}`} className="flex flex-col items-center gap-2">
       {/* Layer label */}
       <div className="flex items-center justify-between w-full px-2">
-        <span id={`layer-label-${layerIndex}`} className="text-xs font-mono text-slate-500">
+        <span id={`layer-label-${layerIndex}`} className="text-xs font-mono text-slate-300">
           Layer {layerIndex}
         </span>
       </div>
@@ -36,7 +36,7 @@ export function TransformerLayer({ layerIndex, isLast }: TransformerLayerProps) 
       >
         {/* Attention heads grid */}
         <div className="flex flex-col items-center gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-slate-500 mb-1">
+          <span className="text-xs uppercase tracking-wider text-slate-300 mb-1">
             Attention Heads
           </span>
           <div className="flex flex-wrap gap-1.5 justify-center max-w-[200px]">
@@ -51,8 +51,8 @@ export function TransformerLayer({ layerIndex, isLast }: TransformerLayerProps) 
         </div>
 
         {/* Flow arrow */}
-        <div className="flex items-center gap-2 text-slate-600">
-          <div className="h-px w-8 bg-gradient-to-r from-transparent to-slate-600" />
+        <div className="flex items-center gap-2 text-slate-500" aria-hidden="true">
+          <div className="h-px w-8 bg-gradient-to-r from-transparent to-slate-500" />
           <svg
             className="w-4 h-4 rotate-180"
             fill="none"
@@ -61,12 +61,12 @@ export function TransformerLayer({ layerIndex, isLast }: TransformerLayerProps) 
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
           </svg>
-          <div className="h-px w-8 bg-gradient-to-l from-transparent to-slate-600" />
+          <div className="h-px w-8 bg-gradient-to-l from-transparent to-slate-500" />
         </div>
 
         {/* MLP block */}
         <div className="flex flex-col items-center gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-slate-500 mb-1">
+          <span className="text-xs uppercase tracking-wider text-slate-300 mb-1">
             Feed Forward
           </span>
           <MLPBlock layerIndex={layerIndex} />

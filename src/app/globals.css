@@ -121,6 +121,7 @@
 /* DJC design system overrides — appended after .dark block */
 :root,
 .dark {
+  color-scheme: dark;
   --primary: #00bcd4;           /* DJC cyan */
   --primary-foreground: #0a0e14;
   --ring: #00bcd4;
