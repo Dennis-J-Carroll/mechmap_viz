@@ -50,23 +50,23 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
         <button
           {...attributes}
           {...listeners}
-          className="text-slate-600 hover:text-slate-400 cursor-grab active:cursor-grabbing"
+          className="text-djc-muted-text hover:text-slate-400 cursor-grab active:cursor-grabbing"
           aria-label="Drag to reorder"
         >
           <GripVertical className="h-3.5 w-3.5" />
         </button>
-        <span className="text-[10px] text-slate-600 w-4">{index}</span>
+        <span className="text-[10px] text-djc-muted-text w-4">{index}</span>
         <span
           className={cn(
             'font-mono text-xs flex-1',
-            isAssigned ? 'text-[#00bcd4]' : 'text-slate-500 italic'
+            isAssigned ? 'text-[#00bcd4]' : 'text-djc-muted-text italic'
           )}
         >
           {label}
         </span>
         <button
           onClick={() => onRemove(index)}
-          className="text-slate-600 hover:text-red-400 transition-colors"
+          className="text-djc-muted-text hover:text-red-400 transition-colors"
           aria-label="Remove node"
         >
           <Trash2 className="h-3 w-3" />
@@ -104,7 +104,7 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
 
       {/* Patching scores */}
       <div className="flex items-center gap-2 text-[10px]">
-        <span className="text-slate-600 w-4">D:</span>
+        <span className="text-djc-muted-text w-4">D:</span>
         <Input
           type="number"
           min={0}
@@ -123,7 +123,7 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
             style={{ width: `${(node.denoisingScore ?? 0) * 100}%` }}
           />
         </div>
-        <span className="text-slate-600 w-4">N:</span>
+        <span className="text-djc-muted-text w-4">N:</span>
         <Input
           type="number"
           min={0}
@@ -146,7 +146,7 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
 
       {/* AND/OR edge label */}
       <div className="flex items-center gap-1.5 text-[10px]">
-        <span className="text-slate-600">next:</span>
+        <span className="text-djc-muted-text">next:</span>
         {(['and', 'or', undefined] as const).map((v) => (
           <button
             key={String(v)}
@@ -155,7 +155,7 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
               'px-1.5 py-0.5 rounded border text-[9px] transition-all',
               node.connectionType === v
                 ? 'border-[#00bcd4] text-[#00bcd4] bg-[rgba(0,188,212,0.1)]'
-                : 'border-slate-700 text-slate-500 hover:border-slate-500'
+                : 'border-slate-700 text-djc-muted-text hover:border-slate-500'
             )}
           >
             {v ?? '—'}

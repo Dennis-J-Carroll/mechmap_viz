@@ -33,7 +33,7 @@ export function LayerNavigator() {
               onClick={() => scrollToLayer(l)}
               className="w-full flex items-center gap-2 px-1.5 py-1 rounded text-xs hover:bg-slate-700/50 transition-colors group text-left"
             >
-              <span className="font-mono text-slate-500 w-6 flex-shrink-0 group-hover:text-slate-300">
+              <span className="font-mono text-djc-muted-text w-6 flex-shrink-0 group-hover:text-slate-300">
                 L{l}
               </span>
               {total > 0 ? (
@@ -54,7 +54,7 @@ export function LayerNavigator() {
               ) : (
                 <div className="flex-1 h-1.5 rounded-full bg-slate-800" />
               )}
-              <span className="text-[10px] text-slate-600 w-4 text-right">
+              <span className="text-[10px] text-djc-muted-text w-4 text-right">
                 {total > 0 ? total : ''}
               </span>
             </button>

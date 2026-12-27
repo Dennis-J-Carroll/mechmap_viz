@@ -110,7 +110,7 @@ export default function Home() {
           <div className="flex min-w-0 items-center gap-2 xl:gap-3">
             <LayeredNetworkIcon className="w-6 h-6 shrink-0 text-primary" />
             <h1 className="whitespace-nowrap text-base font-bold xl:text-lg">Mech Interp Viz</h1>
-            <span className="hidden text-xs text-slate-500 2xl:inline">
+            <span className="hidden text-xs text-djc-muted-text 2xl:inline">
               Mechanistic Interpretability Visualization
             </span>
             <div className="hidden xl:block"><CircuitBuildBanner /></div>
@@ -368,7 +368,7 @@ export default function Home() {
               }}
               className={cn(
                 'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-4 py-1 transition-colors',
-                mobileTab === id ? 'text-[#00bcd4]' : 'text-slate-500 hover:text-slate-300'
+                mobileTab === id ? 'text-[#00bcd4]' : 'text-djc-muted-text hover:text-slate-300'
               )}
               aria-current={mobileTab === id ? 'page' : undefined}
             >
@@ -381,7 +381,7 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-[rgba(0,188,212,0.1)] bg-[#0f1419]/30 py-2">
-        <div className="container mx-auto px-4 flex items-center justify-between text-xs text-slate-500">
+        <div className="container mx-auto px-4 flex items-center justify-between text-xs text-djc-muted-text">
           <span>Mech Interp Viz — Mechanistic Interpretability Research</span>
           <AutoBackupIndicator />
         </div>

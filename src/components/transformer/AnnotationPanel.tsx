@@ -133,18 +133,18 @@ function AnnotationForm({
         </h3>
         <div className="bg-slate-800 rounded-lg p-3 space-y-1">
           <p className="text-sm">
-            <span className="text-slate-500">Type:</span>{' '}
+            <span className="text-djc-muted-text">Type:</span>{' '}
             <span className="font-medium">
               {selectedComponent.type === 'attention_head' ? 'Attention Head' : 'MLP Block'}
             </span>
           </p>
           <p className="text-sm">
-            <span className="text-slate-500">Layer:</span>{' '}
+            <span className="text-djc-muted-text">Layer:</span>{' '}
             <span className="font-medium">{selectedComponent.layerIndex}</span>
           </p>
           {selectedComponent.headIndex !== undefined && (
             <p className="text-sm">
-              <span className="text-slate-500">Head:</span>{' '}
+              <span className="text-djc-muted-text">Head:</span>{' '}
               <span className="font-medium">{selectedComponent.headIndex}</span>
             </p>
           )}
@@ -305,7 +305,7 @@ function AnnotationForm({
 
       {/* Timestamps */}
       {existingAnnotation && (
-        <div className="text-xs text-slate-500 space-y-0.5 pt-2">
+        <div className="text-xs text-djc-muted-text space-y-0.5 pt-2">
           <p>Created: {new Date(existingAnnotation.createdAt).toLocaleString()}</p>
           <p>Updated: {new Date(existingAnnotation.updatedAt).toLocaleString()}</p>
         </div>
@@ -400,7 +400,7 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
           existingAnnotation={currentAnnotation}
         />
       ) : (
-        <div className="text-center py-8 text-slate-500">
+        <div className="text-center py-8 text-djc-muted-text">
           <p>Click on a component to view or add annotations</p>
         </div>
       )}
@@ -440,7 +440,7 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
           Import
         </Button>
       </div>
-      <p className="text-xs text-slate-500 text-center">
+      <p className="text-xs text-djc-muted-text text-center">
         Use Projects for database sync
       </p>
     </div>

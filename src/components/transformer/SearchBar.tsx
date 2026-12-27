@@ -22,7 +22,7 @@ export function SearchBar() {
 
   return (
     <div className="relative flex w-full items-center">
-      <Search className="absolute left-2 h-3.5 w-3.5 text-slate-500 pointer-events-none" />
+      <Search className="absolute left-2 h-3.5 w-3.5 text-djc-muted-text pointer-events-none" />
       <input
         id="mechmap-search"
         type="text"
@@ -31,12 +31,12 @@ export function SearchBar() {
         placeholder="Search components, tags, notes..."
         aria-label="Search annotations"
         autoComplete="off"
-        className="h-11 w-full pl-7 pr-7 text-base bg-slate-800/60 border border-[rgba(0,188,212,0.2)] rounded-md text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-[#00bcd4] focus:ring-1 focus:ring-[#00bcd4] transition-colors xl:h-8 xl:text-xs"
+        className="h-11 w-full pl-7 pr-7 text-base bg-slate-800/60 border border-[rgba(0,188,212,0.2)] rounded-md text-slate-200 placeholder:text-djc-muted-text focus:outline-none focus:border-[#00bcd4] focus:ring-1 focus:ring-[#00bcd4] transition-colors xl:h-8 xl:text-xs"
       />
       {filterQuery && (
         <button
           onClick={handleClear}
-          className="absolute right-2 text-slate-500 hover:text-slate-300"
+          className="absolute right-2 text-djc-muted-text hover:text-slate-300"
           aria-label="Clear search"
         >
           <X className="h-3 w-3" />

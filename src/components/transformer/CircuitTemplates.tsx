@@ -123,7 +123,7 @@ export function CircuitTemplates({ open, onOpenChange }: CircuitTemplatesProps) 
                 )}
               >
                 <p className="text-xs font-medium mb-1">{tpl.label}</p>
-                <p className="text-[10px] text-slate-500 leading-relaxed">{tpl.description}</p>
+                <p className="text-[10px] text-djc-muted-text leading-relaxed">{tpl.description}</p>
               </button>
             )
           )}

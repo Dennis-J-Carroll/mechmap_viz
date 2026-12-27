@@ -159,7 +159,7 @@ export function CircuitPanel() {
 
       {/* Node list */}
       <ScrollArea className="flex-1 p-3">
-        <p className="text-[10px] text-slate-600 uppercase tracking-wider mb-2">
+        <p className="text-[10px] text-djc-muted-text uppercase tracking-wider mb-2">
           Nodes ({circuit.nodes.length}) — drag to reorder
         </p>
 
@@ -187,7 +187,7 @@ export function CircuitPanel() {
         </DndContext>
 
         {circuitBuildMode && (
-          <div className="mt-2 py-2 text-center text-[10px] text-slate-600 border border-dashed border-slate-700 rounded">
+          <div className="mt-2 py-2 text-center text-[10px] text-djc-muted-text border border-dashed border-slate-700 rounded">
             Click any component to add node {circuit.nodes.length}
           </div>
         )}

@@ -14,7 +14,7 @@ export function CircuitBuildBanner() {
       <span className="text-xs text-[#00bcd4] truncate max-w-[180px]">
         Adding nodes to: {circuit.name}
       </span>
-      <span className="text-xs text-slate-500 flex-shrink-0">Esc to stop</span>
+      <span className="text-xs text-djc-muted-text flex-shrink-0">Esc to stop</span>
     </div>
   );
 }

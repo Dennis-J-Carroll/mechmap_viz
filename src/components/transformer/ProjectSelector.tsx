@@ -112,7 +112,7 @@ export function ProjectSelector() {
   return (
     <div className="flex min-w-0 items-center gap-2">
       {/* Connection Status */}
-      <div className="hidden max-w-40 items-center gap-1 text-xs text-slate-500 xl:flex">
+      <div className="hidden max-w-40 items-center gap-1 text-xs text-djc-muted-text xl:flex">
         <Database className="h-3 w-3" />
         <span className="truncate">
           {currentProject ? currentProject.name : 'No project'}
@@ -139,7 +139,7 @@ export function ProjectSelector() {
             {currentProject ? currentProject.name : 'No project selected'}
           </div>
           {projects.length === 0 ? (
-            <div className="px-2 py-4 text-center text-sm text-slate-500">
+            <div className="px-2 py-4 text-center text-sm text-djc-muted-text">
               <CloudOff className="h-8 w-8 mx-auto mb-2 opacity-50" />
               <p>No projects yet</p>
               <p className="text-xs">Create one to get started</p>

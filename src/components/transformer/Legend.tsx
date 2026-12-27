@@ -18,7 +18,7 @@ export function Legend({ onNewCircuit }: LegendProps = {}) {
 
         {/* Component Types */}
         <div className="space-y-2">
-          <p className="text-xs text-slate-500 uppercase tracking-wider">Components</p>
+          <p className="text-xs text-djc-muted-text uppercase tracking-wider">Components</p>
           <div className="flex items-center gap-3">
             <div className="w-6 h-6 rounded-full bg-slate-700 border-2 border-slate-600" />
             <span className="text-sm text-slate-400">Attention Head</span>
@@ -31,7 +31,7 @@ export function Legend({ onNewCircuit }: LegendProps = {}) {
 
         {/* Importance Levels */}
         <div className="space-y-2">
-          <p className="text-xs text-slate-500 uppercase tracking-wider">Importance</p>
+          <p className="text-xs text-djc-muted-text uppercase tracking-wider">Importance</p>
           {Object.entries(IMPORTANCE_COLORS).map(([level, colors]) => (
             <div key={level} className="flex items-center gap-3">
               <div className={cn(
@@ -46,7 +46,7 @@ export function Legend({ onNewCircuit }: LegendProps = {}) {
 
         {/* Indicators */}
         <div className="space-y-2">
-          <p className="text-xs text-slate-500 uppercase tracking-wider">Indicators</p>
+          <p className="text-xs text-djc-muted-text uppercase tracking-wider">Indicators</p>
           <div className="flex items-center gap-3">
             <div className="relative w-6 h-6 rounded-full bg-slate-700 border-2 border-slate-600">
               <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-white rounded-full" />

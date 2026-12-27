@@ -59,7 +59,7 @@ export function Stats() {
             style={{ width: `${stats.coverage}%` }}
           />
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-djc-muted-text">
           {stats.totalAnnotated} of {stats.totalComponents} components annotated
         </p>
       </div>
@@ -67,34 +67,34 @@ export function Stats() {
       {/* Component Breakdown */}
       <div className="grid grid-cols-2 gap-2 text-sm">
         <div className="bg-slate-700/50 rounded p-2">
-          <p className="text-slate-500 text-xs">Heads</p>
+          <p className="text-djc-muted-text text-xs">Heads</p>
           <p className="font-mono">{stats.annotatedHeads}/{stats.totalHeads}</p>
         </div>
         <div className="bg-slate-700/50 rounded p-2">
-          <p className="text-slate-500 text-xs">MLPs</p>
+          <p className="text-djc-muted-text text-xs">MLPs</p>
           <p className="font-mono">{stats.annotatedMLPs}/{stats.totalMLPs}</p>
         </div>
       </div>
 
       {/* Importance Distribution */}
       <div className="space-y-1">
-        <p className="text-xs text-slate-500 uppercase tracking-wider">Importance</p>
+        <p className="text-xs text-djc-muted-text uppercase tracking-wider">Importance</p>
         <div className="grid grid-cols-4 gap-1 text-center text-xs">
           <div className="bg-red-900/30 rounded p-1.5">
             <p className="font-mono">{stats.importanceCounts.high}</p>
-            <p className="text-slate-500">High</p>
+            <p className="text-djc-muted-text">High</p>
           </div>
           <div className="bg-amber-900/30 rounded p-1.5">
             <p className="font-mono">{stats.importanceCounts.medium}</p>
-            <p className="text-slate-500">Med</p>
+            <p className="text-djc-muted-text">Med</p>
           </div>
           <div className="bg-green-900/30 rounded p-1.5">
             <p className="font-mono">{stats.importanceCounts.low}</p>
-            <p className="text-slate-500">Low</p>
+            <p className="text-djc-muted-text">Low</p>
           </div>
           <div className="bg-slate-700/50 rounded p-1.5">
             <p className="font-mono">{stats.importanceCounts.unknown}</p>
-            <p className="text-slate-500">Unk</p>
+            <p className="text-djc-muted-text">Unk</p>
           </div>
         </div>
       </div>
@@ -102,12 +102,12 @@ export function Stats() {
       {/* Top Tags */}
       {stats.topTags.length > 0 && (
         <div className="space-y-1">
-          <p className="text-xs text-slate-500 uppercase tracking-wider">Top Tags</p>
+          <p className="text-xs text-djc-muted-text uppercase tracking-wider">Top Tags</p>
           <div className="space-y-1">
             {stats.topTags.map(([tag, count]) => (
               <div key={tag} className="flex justify-between text-sm">
                 <span className="text-slate-400 truncate">{tag}</span>
-                <span className="font-mono text-slate-500">{count}</span>
+                <span className="font-mono text-djc-muted-text">{count}</span>
               </div>
             ))}
           </div>

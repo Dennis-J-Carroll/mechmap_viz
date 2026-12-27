@@ -39,7 +39,7 @@ export function CircuitList({ onNewCircuit }: CircuitListProps) {
       </div>
 
       {circuits.length === 0 && (
-        <p className="text-[10px] text-slate-600 text-center py-2">
+        <p className="text-[10px] text-djc-muted-text text-center py-2">
           No circuits yet. Press C to create one.
         </p>
       )}
@@ -63,7 +63,7 @@ export function CircuitList({ onNewCircuit }: CircuitListProps) {
                 style={{ background: circuit.color }}
               />
               <span className="flex-1 truncate">{circuit.name}</span>
-              <span className="text-[9px] text-slate-600 flex-shrink-0">
+              <span className="text-[9px] text-djc-muted-text flex-shrink-0">
                 {circuit.circuitType}
               </span>
               <span

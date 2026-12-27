@@ -47,9 +47,13 @@
   --color-djc-surface: #0f1419;
   --color-djc-violet: #7c4dff;
   --color-djc-border: rgba(0, 188, 212, 0.15);
+  /* Secondary text stays readable on navy and the lighter slate panels. */
+  --color-djc-muted-text: var(--djc-muted-text);
 }
 
 :root {
+  --djc-muted-text: #a0b0c4;
+  --djc-unannotated-cell: #1b2633;
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);

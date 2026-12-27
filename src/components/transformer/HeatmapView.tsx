@@ -24,7 +24,6 @@ const HEATMAP_COLORS: Record<string, string> = {
   medium: '#f59e0b',
   low: '#22c55e',
   unknown: '#6b7280',
-  unannotated: '#0a0e14',
 };
 
 interface HeatmapViewProps {
@@ -61,6 +60,9 @@ export function HeatmapView({ layoutRef: externalLayoutRef }: HeatmapViewProps =
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    const styles = getComputedStyle(canvas);
+    const mutedLabel = styles.getPropertyValue('--djc-muted-text').trim() || '#a0b0c4';
+    const emptyCell = styles.getPropertyValue('--djc-unannotated-cell').trim() || '#1b2633';
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, cssW, cssH);
 
@@ -82,13 +84,12 @@ export function HeatmapView({ layoutRef: externalLayoutRef }: HeatmapViewProps =
         const isMlp = c === numHeadsPerLayer;
         const key = isMlp ? `mlp-layer-${l}` : `head-layer-${l}-head-${c}`;
         const ann = annotations[key];
-        const imp = ann?.importance ?? 'unannotated';
         const x = offsetX + c * cellSize;
         const y = offsetY + l * cellSize;
         const pad = 1;
         const r = isMlp ? 3 : 2;
 
-        ctx.fillStyle = HEATMAP_COLORS[imp] ?? HEATMAP_COLORS.unannotated;
+        ctx.fillStyle = ann ? (HEATMAP_COLORS[ann.importance] ?? emptyCell) : emptyCell;
         ctx.beginPath();
         // Use roundRect if available, fallback to rect
         if ((ctx as any).roundRect) {
@@ -110,7 +111,7 @@ export function HeatmapView({ layoutRef: externalLayoutRef }: HeatmapViewProps =
 
     // Row labels
     const fontSize = Math.max(8, Math.min(11, cellSize * 0.45));
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = mutedLabel;
     ctx.font = `${fontSize}px monospace`;
     ctx.textAlign = 'right';
     for (let l = 0; l < numLayers; l++) {
@@ -119,7 +120,7 @@ export function HeatmapView({ layoutRef: externalLayoutRef }: HeatmapViewProps =
 
     // Column labels
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#334155';
+    ctx.fillStyle = mutedLabel;
     for (let c = 0; c < cols; c++) {
       const label = c === numHeadsPerLayer ? 'MLP' : `H${c}`;
       ctx.fillText(label, offsetX + c * cellSize + cellSize / 2, offsetY - 6);
