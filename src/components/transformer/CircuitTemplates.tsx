@@ -106,11 +106,12 @@ export function CircuitTemplates({ open, onOpenChange }: CircuitTemplatesProps) 
         </DialogHeader>
 
         {/* Template picker */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {(Object.entries(TEMPLATES) as [keyof typeof TEMPLATES, typeof TEMPLATES[keyof typeof TEMPLATES]][]).map(
             ([key, tpl]) => (
               <button
                 key={key}
+                type="button"
                 onClick={() => {
                   setTemplate(key);
                   if (key !== 'blank') setCircuitType(key === 'ioi' ? 'copy' : key);
@@ -119,7 +120,7 @@ export function CircuitTemplates({ open, onOpenChange }: CircuitTemplatesProps) 
                   'p-3 rounded-lg border text-left transition-all',
                   template === key
                     ? 'border-[#00bcd4] bg-[rgba(0,188,212,0.08)] text-slate-100'
-                    : 'border-slate-700 text-slate-400 hover:border-slate-500'
+                    : 'border-slate-700 text-slate-300 hover:border-slate-500'
                 )}
               >
                 <p className="text-xs font-medium mb-1">{tpl.label}</p>
@@ -132,21 +133,30 @@ export function CircuitTemplates({ open, onOpenChange }: CircuitTemplatesProps) 
         {/* Name + config */}
         <div className="space-y-3">
           <div>
-            <label className="text-xs text-slate-400 mb-1 block">Circuit name</label>
+            <label htmlFor="circuit-name" className="text-xs text-slate-300 mb-1 block">
+              Circuit name
+            </label>
             <Input
+              id="circuit-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Induction Circuit L1-L5"
-              className="bg-slate-800 border-slate-700"
+              className="bg-slate-800 border-slate-700 text-base sm:text-sm"
               onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
               autoFocus
             />
           </div>
 
           <div>
-            <label className="text-xs text-slate-400 mb-1 block">Type</label>
+            <label htmlFor="circuit-type" className="text-xs text-slate-300 mb-1 block">
+              Type
+            </label>
             <Select value={circuitType} onValueChange={setCircuitType}>
-              <SelectTrigger className="bg-slate-800 border-slate-700">
+              <SelectTrigger
+                id="circuit-type"
+                aria-label="Circuit type"
+                className="w-full bg-slate-800 border-slate-700"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -158,20 +168,22 @@ export function CircuitTemplates({ open, onOpenChange }: CircuitTemplatesProps) 
           </div>
 
           <div>
-            <label className="text-xs text-slate-400 mb-1 block">Color</label>
+            <span className="text-xs text-slate-300 mb-1 block">Color</span>
             <div className="flex gap-2">
               {DJC_PALETTE.map((c) => (
                 <button
                   key={c}
+                  type="button"
                   onClick={() => setColor(c)}
                   className={cn(
-                    'w-6 h-6 rounded-full transition-all',
+                    'w-7 h-7 rounded-full transition-all',
                     color === c
                       ? 'ring-2 ring-offset-2 ring-offset-slate-900 ring-white scale-110'
-                      : 'opacity-70 hover:opacity-100'
+                      : 'opacity-75 hover:opacity-100'
                   )}
                   style={{ background: c }}
                   aria-label={`Color ${c}`}
+                  aria-pressed={color === c}
                 />
               ))}
             </div>

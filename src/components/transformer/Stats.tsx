@@ -45,13 +45,13 @@ export function Stats() {
 
   return (
     <div className="bg-slate-800/50 rounded-lg p-4 space-y-4">
-      <h3 className="font-medium text-sm text-slate-300">Statistics</h3>
+      <h2 className="font-medium text-sm text-slate-200">Statistics</h2>
       
       {/* Coverage */}
       <div className="space-y-2">
         <div className="flex justify-between text-sm">
-          <span className="text-slate-400">Coverage</span>
-          <span className="font-mono">{stats.coverage}%</span>
+          <span className="text-slate-300">Coverage</span>
+          <span className="font-mono text-slate-100">{stats.coverage}%</span>
         </div>
         <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
           <div 

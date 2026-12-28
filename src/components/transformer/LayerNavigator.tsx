@@ -13,9 +13,9 @@ export function LayerNavigator() {
 
   return (
     <div className="bg-slate-800/50 rounded-lg p-3">
-      <h3 className="text-xs font-medium text-slate-300 uppercase tracking-wider mb-2">
+      <h2 className="text-xs font-medium text-slate-200 uppercase tracking-wider mb-2">
         Layers
-      </h3>
+      </h2>
       <div className="space-y-0.5 max-h-48 overflow-y-auto">
         {Array.from({ length: numLayers }).map((_, l) => {
           const counts = { high: 0, medium: 0, low: 0, unknown: 0 };
@@ -30,6 +30,7 @@ export function LayerNavigator() {
           return (
             <button
               key={l}
+              type="button"
               onClick={() => scrollToLayer(l)}
               className="w-full flex items-center gap-2 px-1.5 py-1 rounded text-xs hover:bg-slate-700/50 transition-colors group text-left"
             >
@@ -48,7 +49,7 @@ export function LayerNavigator() {
                     <div className="bg-green-500 h-full" style={{ flex: counts.low }} />
                   )}
                   {counts.unknown > 0 && (
-                    <div className="bg-slate-500 h-full" style={{ flex: counts.unknown }} />
+                    <div className="bg-slate-400 h-full" style={{ flex: counts.unknown }} />
                   )}
                 </div>
               ) : (

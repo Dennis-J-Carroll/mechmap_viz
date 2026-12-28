@@ -61,9 +61,9 @@ export function BatchToolbar() {
   };
 
   return (
-    <div className="sticky top-0 z-10 flex items-center gap-2 px-3 py-2 bg-slate-900/95 border-b border-[rgba(0,188,212,0.3)] backdrop-blur-sm">
+    <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 px-3 py-2 bg-slate-900/95 border-b border-[rgba(0,188,212,0.3)] backdrop-blur-sm">
       <span className="text-xs text-[#00bcd4] font-medium">{batchSelected.size} selected</span>
-      <span className="text-slate-700">|</span>
+      <span className="text-slate-600" aria-hidden="true">|</span>
 
       <Select onValueChange={handleSetImportance}>
         <SelectTrigger className="h-7 w-32 text-xs" aria-label="Set importance for selected components">
@@ -115,8 +115,8 @@ export function BatchToolbar() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={clearBatch}>
-        <X className="h-3 w-3 mr-1" /> Clear
+      <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={clearBatch}>
+        <X className="h-3 w-3 mr-1" aria-hidden="true" /> Clear
       </Button>
     </div>
   );

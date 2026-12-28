@@ -26,7 +26,7 @@ export function TransformerVisualization() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeEl = document.activeElement;
-      const inViz = activeEl?.closest('[role="main"]');
+      const inViz = activeEl?.closest('[data-viz-region="true"]');
       if (!inViz) return;
 
       const { numLayers: layers, numHeadsPerLayer: heads } = config;
@@ -79,7 +79,7 @@ export function TransformerVisualization() {
         {/* Model Header */}
         <div className="flex items-center gap-3 py-4">
           <div className="h-px w-12 bg-gradient-to-r from-transparent to-slate-600" />
-          <h1 className="text-xl font-bold text-slate-200">{modelName}</h1>
+          <h2 className="text-xl font-bold text-slate-100">{modelName}</h2>
           <div className="h-px w-12 bg-gradient-to-l from-transparent to-slate-600" />
         </div>
 

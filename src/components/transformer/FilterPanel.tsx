@@ -33,9 +33,10 @@ export function FilterPanel() {
   return (
     <div className="bg-slate-800/50 rounded-lg p-3 space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-medium text-slate-300 uppercase tracking-wider">Filters</h3>
+        <h2 className="text-xs font-medium text-slate-200 uppercase tracking-wider">Filters</h2>
         {hasFilters && (
           <button
+            type="button"
             onClick={clearFilters}
             className="text-xs text-djc-muted-text hover:text-slate-300 transition-colors"
           >
@@ -53,6 +54,8 @@ export function FilterPanel() {
             return (
               <button
                 key={level}
+                type="button"
+                aria-pressed={active}
                 onClick={() => toggleFilterImportance(level)}
                 className={cn(
                   'px-2 py-0.5 text-xs rounded border transition-all',
@@ -78,9 +81,11 @@ export function FilterPanel() {
               return (
                 <button
                   key={tag}
+                  type="button"
+                  aria-pressed={active}
                   onClick={() => toggleFilterTag(tag)}
                   className={cn(
-                    'px-1.5 py-0.5 text-[10px] rounded border transition-all',
+                    'px-2 py-0.5 text-xs rounded border transition-all',
                     active
                       ? 'border-[#00bcd4] text-[#00bcd4] bg-[rgba(0,188,212,0.1)]'
                       : 'border-slate-700 text-djc-muted-text hover:border-slate-500'

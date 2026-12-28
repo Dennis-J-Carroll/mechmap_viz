@@ -44,7 +44,7 @@ function AnnotationForm({
   const { addAnnotation, updateAnnotation, deleteAnnotation: localDeleteAnnotation, pushSnapshot } = useTransformerStore();
   const { currentProject, error: projectError, saveAnnotation, deleteAnnotation: dbDeleteAnnotation } = useProjects(false);
 
-  // Initialize state from existing annotation (component remounts when key changes)
+  // Initialize state from existing annotation (component remounts when key or historyVersion changes)
   const [notes, setNotes] = useState(existingAnnotation?.notes ?? '');
   const [tags, setTags] = useState<string[]>(existingAnnotation?.tags ?? []);
   const [importance, setImportance] = useState<ImportanceLevel>(existingAnnotation?.importance ?? 'unknown');
@@ -54,6 +54,12 @@ function AnnotationForm({
   // Save annotation
   const handleSave = useCallback(async () => {
     if (isSaving) return;
+    const isUnchanged = !!existingAnnotation &&
+      existingAnnotation.notes === notes &&
+      existingAnnotation.importance === importance &&
+      existingAnnotation.tags.length === tags.length &&
+      existingAnnotation.tags.every((tag, index) => tag === tags[index]);
+    if (isUnchanged) return;
     setIsSaving(true);
     const annotationData: Annotation = {
       id: componentKey,
@@ -128,7 +134,7 @@ function AnnotationForm({
     <>
       {/* Component Info */}
       <div className="space-y-2">
-        <h3 className="font-medium text-sm text-slate-300">
+        <h3 className="font-medium text-sm text-slate-200">
           Selected Component
         </h3>
         <div className="bg-slate-800 rounded-lg p-3 space-y-1">
@@ -153,8 +159,8 @@ function AnnotationForm({
 
       {/* Storage indicator */}
       {currentProject && (
-        <div className="flex items-center gap-2 text-xs text-green-400 bg-green-500/10 rounded p-2">
-          <Database className="h-3 w-3" />
+        <div className="flex items-center gap-2 text-xs text-green-300 bg-green-500/15 rounded p-2">
+          <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           Saving to: {currentProject.name}
         </div>
       )}
@@ -192,7 +198,7 @@ function AnnotationForm({
             </SelectItem>
             <SelectItem value="unknown">
               <span className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-slate-500" />
+                <span className="w-2 h-2 rounded-full bg-slate-400" />
                 Unknown
               </span>
             </SelectItem>
@@ -232,23 +238,26 @@ function AnnotationForm({
           <input
             id="custom-tag"
             type="text"
+            aria-label="Custom tag name"
             placeholder="Custom tag..."
             value={customTag}
             onChange={(e) => setCustomTag(e.target.value)}
-            className="flex-1 px-2 py-1 text-sm bg-slate-800 border border-slate-700 rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+            className="flex-1 px-2.5 py-1.5 text-base sm:text-sm bg-slate-800 border border-slate-700 rounded-md text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary"
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
+                e.preventDefault();
                 handleAddCustomTag();
               }
             }}
           />
           <Button
+            type="button"
             size="sm"
             variant="outline"
             onClick={handleAddCustomTag}
             aria-label="Add custom tag"
           >
-            <Plus className="h-3 w-3" />
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         </div>
       </div>
@@ -263,13 +272,13 @@ function AnnotationForm({
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Document your findings..."
-          className="min-h-[120px] bg-slate-800 border-slate-700"
+          className="min-h-[120px] text-base sm:text-sm bg-slate-800 border-slate-700 placeholder:text-slate-400"
         />
       </div>
 
       {/* Actions */}
       <div className="flex gap-2">
-        <Button onClick={handleSave} className="flex-1" disabled={isSaving} data-save-annotation="">
+        <Button onClick={handleSave} className="flex-1 min-h-10 sm:min-h-9" disabled={isSaving} data-save-annotation="">
           {isSaving ? 'Saving...' : 'Save Annotation'}
         </Button>
         {existingAnnotation && (
@@ -386,9 +395,9 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
   const panelContent = (
     <div className="p-4 space-y-4">
       {!currentProject && (
-        <div className="flex items-center gap-2 text-xs text-amber-400 bg-amber-500/10 rounded p-2">
-          <CloudOff className="h-3 w-3" />
-          No project loaded. Changes saved locally only.
+        <div className="flex items-center gap-2 text-xs text-amber-300 bg-amber-500/15 rounded p-2">
+          <CloudOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          No project loaded. Changes save locally and can be reversed with Undo.
         </div>
       )}
 
@@ -410,16 +419,16 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
   const panelFooter = (
     <div className="p-4 border-t border-slate-800 space-y-2">
       {importError && (
-        <p className="text-xs text-red-500">{importError}</p>
+        <p className="text-xs text-red-400">{importError}</p>
       )}
       <div className="flex gap-2">
         <Button
           variant="outline"
           size="sm"
           onClick={handleExport}
-          className="flex-1"
+          className="flex-1 min-h-9"
         >
-          <Download className="h-3 w-3 mr-1" />
+          <Download className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
           Export Local
         </Button>
         <input
@@ -484,7 +493,7 @@ export function AnnotationPanel({ embedded = false }: AnnotationPanelProps) {
           onClick={() => setPanelOpen(false)}
           aria-label="Close annotations"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
 
@@ -505,13 +514,25 @@ export function MobileAnnotationDrawer() {
   return (
     <Drawer.Root open={isPanelOpen} onOpenChange={setPanelOpen}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 bg-black/40 z-40" />
-        <Drawer.Content className="fixed bottom-0 left-0 right-0 z-50 bg-slate-900 border-t border-slate-800 rounded-t-xl flex flex-col max-h-[80vh]">
+        <Drawer.Overlay className="fixed inset-0 bg-black/50 z-40" />
+        <Drawer.Content className="fixed bottom-0 left-0 right-0 z-50 bg-slate-900 border-t border-slate-800 rounded-t-xl flex flex-col max-h-[85vh]">
           <div className="flex items-center justify-center pt-3 pb-2">
-            <div className="w-10 h-1 rounded-full bg-slate-700" />
+            <div className="w-10 h-1 rounded-full bg-slate-600" />
           </div>
-          <div className="px-4 pb-2 border-b border-slate-800">
-            <h2 className="font-semibold text-lg">Annotations</h2>
+          <div className="px-4 pb-2 border-b border-slate-800 flex items-center justify-between">
+            <Drawer.Title className="font-semibold text-lg text-slate-100">
+              Annotations
+            </Drawer.Title>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setPanelOpen(false)}
+              aria-label="Close annotation drawer"
+              title="Close annotation drawer"
+              className="h-10 w-10 touch-manipulation"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </Button>
           </div>
           <div className="overflow-y-auto flex-1 flex flex-col">
             <AnnotationPanel embedded />

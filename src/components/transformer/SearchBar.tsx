@@ -28,18 +28,19 @@ export function SearchBar() {
         type="text"
         defaultValue={filterQuery}
         onChange={handleChange}
-        placeholder="Search components, tags, notes..."
+        placeholder="Search..."
         aria-label="Search annotations"
         autoComplete="off"
         className="h-11 w-full pl-7 pr-7 text-base bg-slate-800/60 border border-[rgba(0,188,212,0.2)] rounded-md text-slate-200 placeholder:text-djc-muted-text focus:outline-none focus:border-[#00bcd4] focus:ring-1 focus:ring-[#00bcd4] transition-colors xl:h-8 xl:text-xs"
       />
       {filterQuery && (
         <button
+          type="button"
           onClick={handleClear}
           className="absolute right-2 text-djc-muted-text hover:text-slate-300"
           aria-label="Clear search"
         >
-          <X className="h-3 w-3" />
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       )}
     </div>
