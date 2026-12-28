@@ -5,10 +5,10 @@ import { cn } from '@/lib/utils';
 
 const IMPORTANCE_LEVELS = ['high', 'medium', 'low', 'unknown'] as const;
 const IMPORTANCE_COLORS: Record<string, string> = {
-  high: 'border-red-500 text-red-400',
+  high: 'border-red-500 text-red-300',
   medium: 'border-amber-500 text-amber-400',
   low: 'border-green-500 text-green-400',
-  unknown: 'border-slate-500 text-slate-400',
+  unknown: 'border-slate-500 text-djc-muted-text',
 };
 
 export function FilterPanel() {
@@ -38,7 +38,7 @@ export function FilterPanel() {
           <button
             type="button"
             onClick={clearFilters}
-            className="text-xs text-slate-300 hover:text-white transition-colors"
+            className="text-xs text-djc-muted-text hover:text-slate-300 transition-colors"
           >
             Clear all
           </button>
@@ -47,8 +47,8 @@ export function FilterPanel() {
 
       {/* Importance toggles */}
       <div className="space-y-1.5">
-        <p className="text-xs text-slate-300 uppercase tracking-wider">Importance</p>
-        <div className="flex flex-wrap gap-1.5">
+        <p className="text-[10px] text-djc-muted-text uppercase tracking-wider">Importance</p>
+        <div className="flex flex-wrap gap-1">
           {IMPORTANCE_LEVELS.map((level) => {
             const active = filterImportance.includes(level);
             return (
@@ -61,7 +61,7 @@ export function FilterPanel() {
                   'px-2 py-0.5 text-xs rounded border transition-all',
                   active
                     ? cn(IMPORTANCE_COLORS[level], 'bg-slate-700')
-                    : 'border-slate-600 text-slate-300 hover:border-slate-400 hover:text-white'
+                    : 'border-slate-700 text-djc-muted-text hover:border-slate-500'
                 )}
               >
                 {level}
@@ -74,8 +74,8 @@ export function FilterPanel() {
       {/* Tag cloud */}
       {allTags.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-xs text-slate-300 uppercase tracking-wider">Tags</p>
-          <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+          <p className="text-[10px] text-djc-muted-text uppercase tracking-wider">Tags</p>
+          <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto">
             {allTags.map((tag) => {
               const active = filterTags.includes(tag);
               return (
@@ -87,8 +87,8 @@ export function FilterPanel() {
                   className={cn(
                     'px-2 py-0.5 text-xs rounded border transition-all',
                     active
-                      ? 'border-[#00bcd4] text-[#00bcd4] bg-[rgba(0,188,212,0.12)]'
-                      : 'border-slate-600 text-slate-300 hover:border-slate-400 hover:text-white'
+                      ? 'border-[#00bcd4] text-[#00bcd4] bg-[rgba(0,188,212,0.1)]'
+                      : 'border-slate-700 text-djc-muted-text hover:border-slate-500'
                   )}
                 >
                   {tag}
@@ -101,7 +101,7 @@ export function FilterPanel() {
 
       {/* Match count */}
       {hasFilters && (
-        <p className="text-xs text-slate-300">
+        <p className="text-[10px] text-djc-muted-text">
           {matchingKeys.size} component{matchingKeys.size !== 1 ? 's' : ''} match
         </p>
       )}

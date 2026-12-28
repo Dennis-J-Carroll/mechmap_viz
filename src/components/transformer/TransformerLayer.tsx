@@ -18,7 +18,7 @@ export function TransformerLayer({ layerIndex, isLast }: TransformerLayerProps) 
     <div id={`layer-${layerIndex}`} className="flex flex-col items-center gap-2">
       {/* Layer label */}
       <div className="flex items-center justify-between w-full px-2">
-        <span id={`layer-label-${layerIndex}`} className="text-xs font-mono text-slate-300">
+        <span id={`layer-label-${layerIndex}`} className="text-xs font-mono text-djc-muted-text">
           Layer {layerIndex}
         </span>
       </div>
@@ -36,7 +36,7 @@ export function TransformerLayer({ layerIndex, isLast }: TransformerLayerProps) 
       >
         {/* Attention heads grid */}
         <div className="flex flex-col items-center gap-1">
-          <span className="text-xs uppercase tracking-wider text-slate-300 mb-1">
+          <span className="text-[10px] uppercase tracking-wider text-djc-muted-text mb-1">
             Attention Heads
           </span>
           <div className="flex flex-wrap gap-1.5 justify-center max-w-[200px]">
@@ -66,7 +66,7 @@ export function TransformerLayer({ layerIndex, isLast }: TransformerLayerProps) 
 
         {/* MLP block */}
         <div className="flex flex-col items-center gap-1">
-          <span className="text-xs uppercase tracking-wider text-slate-300 mb-1">
+          <span className="text-[10px] uppercase tracking-wider text-djc-muted-text mb-1">
             Feed Forward
           </span>
           <MLPBlock layerIndex={layerIndex} />

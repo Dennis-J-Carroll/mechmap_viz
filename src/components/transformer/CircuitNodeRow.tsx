@@ -51,16 +51,16 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
           type="button"
           {...attributes}
           {...listeners}
-          className="text-slate-400 hover:text-slate-200 cursor-grab active:cursor-grabbing"
+          className="text-djc-muted-text hover:text-slate-400 cursor-grab active:cursor-grabbing"
           aria-label="Drag to reorder"
         >
           <GripVertical className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
-        <span className="text-xs text-slate-400 w-4">{index}</span>
+        <span className="text-[10px] text-djc-muted-text w-4">{index}</span>
         <span
           className={cn(
             'font-mono text-xs flex-1',
-            isAssigned ? 'text-[#00bcd4]' : 'text-slate-300 italic'
+            isAssigned ? 'text-[#00bcd4]' : 'text-djc-muted-text italic'
           )}
         >
           {label}
@@ -68,7 +68,7 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
         <button
           type="button"
           onClick={() => onRemove(index)}
-          className="text-slate-400 hover:text-red-400 transition-colors"
+          className="text-djc-muted-text hover:text-red-400 transition-colors"
           aria-label="Remove node"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -111,8 +111,8 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
       </div>
 
       {/* Patching scores */}
-      <div className="flex items-center gap-2 text-xs">
-        <span className="text-slate-300 w-4">D:</span>
+      <div className="flex items-center gap-2 text-[10px]">
+        <span className="text-djc-muted-text w-4">D:</span>
         <Input
           type="number"
           aria-label={`Node ${index} denoising score`}
@@ -132,7 +132,7 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
             style={{ width: `${(node.denoisingScore ?? 0) * 100}%` }}
           />
         </div>
-        <span className="text-slate-300 w-4">N:</span>
+        <span className="text-djc-muted-text w-4">N:</span>
         <Input
           type="number"
           aria-label={`Node ${index} noising score`}
@@ -155,8 +155,8 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
       </div>
 
       {/* AND/OR edge label */}
-      <div className="flex items-center gap-1.5 text-xs">
-        <span className="text-slate-300">next:</span>
+      <div className="flex items-center gap-1.5 text-[10px]">
+        <span className="text-djc-muted-text">next:</span>
         {(['and', 'or', undefined] as const).map((v) => (
           <button
             key={String(v)}
@@ -166,8 +166,8 @@ export function CircuitNodeRow({ node, index, circuitId, onRemove }: CircuitNode
             className={cn(
               'px-1.5 py-0.5 rounded border text-xs transition-all',
               node.connectionType === v
-                ? 'border-[#00bcd4] text-[#00bcd4] bg-[rgba(0,188,212,0.12)]'
-                : 'border-slate-600 text-slate-300 hover:border-slate-400'
+                ? 'border-[#00bcd4] text-[#00bcd4] bg-[rgba(0,188,212,0.1)]'
+                : 'border-slate-700 text-djc-muted-text hover:border-slate-500'
             )}
           >
             {v ?? '—'}

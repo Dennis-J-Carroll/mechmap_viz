@@ -42,14 +42,8 @@ export function ConfigPanel() {
   return (
     <Sheet open={isConfigPanelOpen} onOpenChange={setConfigPanelOpen}>
       <SheetTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Open model configuration"
-          title="Model configuration"
-          className="h-10 w-10 xl:h-8 xl:w-8 touch-manipulation"
-        >
-          <Settings className="h-4 w-4" aria-hidden="true" />
+        <Button variant="outline" size="icon" aria-label="Model configuration">
+          <Settings className="h-4 w-4" />
         </Button>
       </SheetTrigger>
       <SheetContent className="overflow-y-auto">

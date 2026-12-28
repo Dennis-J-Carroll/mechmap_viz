@@ -11,21 +11,14 @@ import {
 } from '@/components/ui/tooltip';
 
 export function UndoRedo() {
-  const { history, historyPointer, undo, redo, currentProject } = useTransformerStore();
+  const { history, historyPointer, isRestoring, undo, redo } = useTransformerStore();
 
-  const canUndo = historyPointer > 0;
-  const canRedo = historyPointer < history.length - 1;
-
-  const undoTooltip = currentProject
-    ? 'Undo local annotation change (Ctrl+Z) — re-save to sync DB'
-    : 'Undo annotation change (Ctrl+Z)';
-  const redoTooltip = currentProject
-    ? 'Redo local annotation change (Ctrl+Shift+Z) — re-save to sync DB'
-    : 'Redo annotation change (Ctrl+Shift+Z)';
+  const canUndo = !isRestoring && historyPointer > 0;
+  const canRedo = !isRestoring && historyPointer < history.length - 1;
 
   return (
     <TooltipProvider>
-      <div className="flex items-center gap-0.5">
+      <div className="flex items-center gap-1">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -33,14 +26,13 @@ export function UndoRedo() {
               size="icon"
               onClick={undo}
               disabled={!canUndo}
-              className="h-10 w-9 xl:h-8 xl:w-8 text-slate-200 hover:text-white disabled:opacity-35 touch-manipulation"
+              className="opacity-60 disabled:opacity-20"
               aria-label="Undo last annotation change"
-              title={undoTooltip}
             >
-              <Undo2 className="h-4 w-4" aria-hidden="true" />
+              <Undo2 className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{undoTooltip}</TooltipContent>
+          <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
         </Tooltip>
 
         <Tooltip>
@@ -50,14 +42,13 @@ export function UndoRedo() {
               size="icon"
               onClick={redo}
               disabled={!canRedo}
-              className="h-10 w-9 xl:h-8 xl:w-8 text-slate-200 hover:text-white disabled:opacity-35 touch-manipulation"
+              className="opacity-60 disabled:opacity-20"
               aria-label="Redo last undone change"
-              title={redoTooltip}
             >
-              <Redo2 className="h-4 w-4" aria-hidden="true" />
+              <Redo2 className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{redoTooltip}</TooltipContent>
+          <TooltipContent>Redo (Ctrl+Shift+Z)</TooltipContent>
         </Tooltip>
       </div>
     </TooltipProvider>

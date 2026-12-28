@@ -5,9 +5,8 @@ import { useCircuits } from '@/hooks/useCircuits';
 import { TransformerVisualization, AnnotationPanel, ConfigPanel, Legend, Stats, ProjectSelector, LayeredNetworkIcon, UndoRedo, SearchBar, AutoBackupIndicator, MobileAnnotationDrawer, CircuitTemplates, CircuitBuildBanner } from '@/components/transformer';
 import { Button } from '@/components/ui/button';
 import { useTransformerStore } from '@/lib/store';
-import { useProjects } from '@/hooks/useProjects';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Github, HelpCircle, LayoutGrid, AlignJustify, Layers, PenLine, BarChart3 } from 'lucide-react';
+import { Github, HelpCircle, LayoutGrid, AlignJustify, Layers, PenLine, BarChart3, Menu, Settings } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   Tooltip,
@@ -23,22 +22,32 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 
 export default function Home() {
-  const { isPanelOpen, setPanelOpen, syncFromProject, undo, redo, view, setView, batchMode, toggleBatchMode, circuitBuildMode, toggleCircuitBuildMode, activeCircuitId, setActiveCircuit } = useTransformerStore();
-  const { currentProject } = useProjects();
+  const { isPanelOpen, setPanelOpen, setConfigPanelOpen, currentProject, history, historyPointer, isRestoring, undo, redo, view, setView, batchMode, toggleBatchMode, circuitBuildMode, toggleCircuitBuildMode, activeCircuitId, setActiveCircuit } = useTransformerStore();
   const { loadCircuits } = useCircuits();
+  const projectId = currentProject?.id;
   const isMobile = useIsMobile();
   const [mobileTab, setMobileTab] = useState<'viz' | 'notes' | 'stats'>('viz');
+  const visibleMobileTab = mobileTab === 'notes' && !isPanelOpen ? 'viz' : mobileTab;
   const [circuitModalOpen, setCircuitModalOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
-  // Sync store when project changes
+  // Load circuits when the shared project selection changes.
   useEffect(() => {
-    syncFromProject(currentProject);
-    if (currentProject) {
-      loadCircuits(currentProject.id);
+    if (projectId) {
+      loadCircuits(projectId);
     }
-  }, [currentProject, syncFromProject, loadCircuits]);
+  }, [projectId, loadCircuits]);
 
   // Announce helper for screen readers
   const announce = useCallback((msg: string) => {
@@ -49,13 +58,6 @@ export default function Home() {
     }
   }, []);
 
-  // Sync mobile tab when drawer closes
-  useEffect(() => {
-    if (isMobile && !isPanelOpen && mobileTab === 'notes') {
-      setMobileTab('viz');
-    }
-  }, [isMobile, isPanelOpen, mobileTab]);
-
   // Global Ctrl+Z / Ctrl+Shift+Z / Ctrl+S handler
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,15 +67,15 @@ export default function Home() {
 
       if (isCtrl && e.key.toLowerCase() === 'z' && !e.shiftKey && !inInput) {
         e.preventDefault();
-        const { historyPointer } = useTransformerStore.getState();
-        if (historyPointer > 0) {
+        const { historyPointer, currentProject } = useTransformerStore.getState();
+        if (!currentProject && historyPointer > 0) {
           undo();
           announce('Undid last annotation change');
         }
       } else if (isCtrl && e.key.toLowerCase() === 'z' && e.shiftKey && !inInput) {
         e.preventDefault();
-        const { history, historyPointer } = useTransformerStore.getState();
-        if (historyPointer < history.length - 1) {
+        const { history, historyPointer, currentProject } = useTransformerStore.getState();
+        if (!currentProject && historyPointer < history.length - 1) {
           redo();
           announce('Redid annotation change');
         }
@@ -110,30 +112,67 @@ export default function Home() {
   return (
     <div className="h-[calc(100dvh-40px)] overflow-hidden bg-djc-navy text-slate-100 flex flex-col">
       {/* Header */}
-      <header role="banner" className="border-b border-djc-border bg-djc-surface/90 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-3 sm:px-4 py-2 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-2 gap-y-2">
-          {/* Group 1: Brand */}
-          <div className="order-1 flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
-            <LayeredNetworkIcon className="w-6 h-6 text-primary shrink-0" aria-hidden="true" />
-            <h1 className="text-base sm:text-lg font-bold whitespace-nowrap">Mech Interp Viz</h1>
-            <span className="text-xs text-slate-400 hidden 2xl:inline whitespace-nowrap">
+      <header role="banner" className="border-b border-djc-border bg-djc-surface/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto grid grid-cols-[minmax(0,1fr)_auto_auto] xl:grid-cols-[auto_minmax(12rem,1fr)_auto_auto_auto] items-center gap-x-2 gap-y-2 px-4 py-2 xl:gap-x-3 xl:py-3">
+          <div className="flex min-w-0 items-center gap-2 xl:gap-3">
+            <LayeredNetworkIcon className="w-6 h-6 shrink-0 text-primary" />
+            <h1 className="whitespace-nowrap text-base font-bold xl:text-lg">Mech Interp Viz</h1>
+            <span className="hidden text-xs text-djc-muted-text 2xl:inline">
               Mechanistic Interpretability Visualization
             </span>
+            <div className="hidden xl:block"><CircuitBuildBanner /></div>
+          </div>
+          <div className="col-span-3 row-start-2 min-w-0 xl:col-span-1 xl:col-start-2 xl:row-start-1 xl:mx-2 xl:w-56">
+            <SearchBar />
           </div>
 
-          {/* Group 2: Global utility icon actions (top-right on mobile, far-right on tablet/desktop) */}
-          <div className="order-2 md:order-3 xl:order-4 flex items-center gap-1 shrink-0">
+          <div className="hidden items-center gap-2 xl:col-start-3 xl:row-start-1 xl:flex">
+            <div className="flex items-center gap-0.5 border border-[rgba(0,188,212,0.2)] rounded-md">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setView('flow')}
+                className={cn('h-8 w-8 rounded-r-none', view === 'flow' && 'bg-[rgba(0,188,212,0.15)] text-[#00bcd4]')}
+                aria-label="Flow view"
+                aria-pressed={view === 'flow'}
+              >
+                <AlignJustify className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setView('heatmap')}
+                className={cn('h-8 w-8 rounded-l-none', view === 'heatmap' && 'bg-[rgba(0,188,212,0.15)] text-[#00bcd4]')}
+                aria-label="Heatmap view"
+                aria-pressed={view === 'heatmap'}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleBatchMode}
+              className={cn('h-8 w-8', batchMode && 'bg-[rgba(0,188,212,0.15)] text-[#00bcd4]')}
+              aria-label="Toggle batch annotation mode"
+              aria-pressed={batchMode}
+              title="Batch mode (B)"
+            >
+              <Layers className="h-3.5 w-3.5" />
+            </Button>
+            <UndoRedo />
+          </div>
+
+          <div className="col-start-2 row-start-1 xl:col-start-4">
+            <ProjectSelector />
+          </div>
+
+          <div className="hidden items-center gap-2 xl:col-start-5 xl:row-start-1 xl:flex">
             {/* Help Dialog */}
-            <Dialog>
+            <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
               <DialogTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Open help guide"
-                  title="Help"
-                  className="h-10 w-10 xl:h-8 xl:w-8 touch-manipulation"
-                >
-                  <HelpCircle className="h-4 w-4" aria-hidden="true" />
+                <Button variant="ghost" size="icon" aria-label="How to use">
+                  <HelpCircle className="h-4 w-4" />
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
@@ -185,20 +224,9 @@ export default function Home() {
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-10 w-10 xl:h-8 xl:w-8 touch-manipulation"
-                    asChild
-                  >
-                    <a
-                      href="https://github.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="View on GitHub"
-                      title="View on GitHub"
-                    >
-                      <Github className="h-4 w-4" aria-hidden="true" />
+                  <Button variant="ghost" size="icon" asChild>
+                    <a href="https://github.com/Dennis-J-Carroll/mechmap_viz" target="_blank" rel="noopener noreferrer" aria-label="View Mech Interp Viz on GitHub">
+                      <Github className="h-4 w-4" />
                     </a>
                   </Button>
                 </TooltipTrigger>
@@ -207,75 +235,89 @@ export default function Home() {
             </TooltipProvider>
           </div>
 
-          {/* Group 3: Projects & New Project (dedicated touch row on mobile, top row on tablet, right cluster on desktop) */}
-          <div className="order-3 md:order-2 xl:order-3 w-full md:w-auto flex items-center">
-            <ProjectSelector />
-          </div>
-
-          {/* Group 4: Search & Workspace Controls */}
-          <div className="order-4 xl:order-2 w-full xl:w-auto xl:flex-1 flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <CircuitBuildBanner />
-            <SearchBar />
-            <div className="flex items-center gap-1 shrink-0 ml-auto xl:ml-0">
-              <div className="flex items-center border border-[rgba(0,188,212,0.25)] rounded-md">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setView('flow')}
-                  className={cn(
-                    'h-10 w-9 xl:h-8 xl:w-8 rounded-r-none touch-manipulation',
-                    view === 'flow' && 'bg-[rgba(0,188,212,0.15)] text-[#00bcd4]'
-                  )}
-                  aria-label="Flow view"
-                  aria-pressed={view === 'flow'}
-                  title="Flow view (H)"
-                >
-                  <AlignJustify className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setView('heatmap')}
-                  className={cn(
-                    'h-10 w-9 xl:h-8 xl:w-8 rounded-l-none touch-manipulation',
-                    view === 'heatmap' && 'bg-[rgba(0,188,212,0.15)] text-[#00bcd4]'
-                  )}
-                  aria-label="Heatmap view"
-                  aria-pressed={view === 'heatmap'}
-                  title="Heatmap view (H)"
-                >
-                  <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-              </div>
+          <Sheet open={toolsOpen} onOpenChange={setToolsOpen}>
+            <SheetTrigger asChild>
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
-                onClick={toggleBatchMode}
-                className={cn(
-                  'h-10 w-9 xl:h-8 xl:w-8 touch-manipulation',
-                  batchMode && 'bg-[rgba(0,188,212,0.15)] text-[#00bcd4]'
-                )}
-                aria-label="Toggle batch annotation mode"
-                aria-pressed={batchMode}
-                title="Batch mode (B)"
+                className="col-start-3 row-start-1 h-11 w-11 xl:hidden"
+                aria-label="Open workspace tools"
               >
-                <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                <Menu className="h-5 w-5" />
               </Button>
-              <UndoRedo />
-            </div>
-          </div>
+            </SheetTrigger>
+            <SheetContent className="w-[min(100vw,24rem)] overflow-y-auto p-4">
+              <SheetHeader className="p-0 pr-8">
+                <SheetTitle>Workspace tools</SheetTitle>
+                <SheetDescription>Views, annotations, and model settings</SheetDescription>
+              </SheetHeader>
+              <div className="space-y-5">
+                <div className="space-y-2">
+                  <p id="mobile-view-label" className="text-sm font-medium">View</p>
+                  <div role="group" aria-labelledby="mobile-view-label" className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant={view === 'flow' ? 'default' : 'outline'}
+                      className="h-11"
+                      aria-pressed={view === 'flow'}
+                      onClick={() => { setView('flow'); setToolsOpen(false); }}
+                    >
+                      <AlignJustify className="h-4 w-4" /> Flow
+                    </Button>
+                    <Button
+                      variant={view === 'heatmap' ? 'default' : 'outline'}
+                      className="h-11"
+                      aria-pressed={view === 'heatmap'}
+                      onClick={() => { setView('heatmap'); setToolsOpen(false); }}
+                    >
+                      <LayoutGrid className="h-4 w-4" /> Heatmap
+                    </Button>
+                  </div>
+                </div>
+                <Button
+                  variant={batchMode ? 'default' : 'outline'}
+                  className="h-11 w-full justify-start"
+                  aria-pressed={batchMode}
+                  onClick={() => { toggleBatchMode(); setToolsOpen(false); }}
+                >
+                  <Layers className="h-4 w-4" /> Batch annotation
+                </Button>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">History</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button variant="outline" className="h-11" disabled={isRestoring || historyPointer <= 0} onClick={() => { void undo(); setToolsOpen(false); }}>Undo</Button>
+                    <Button variant="outline" className="h-11" disabled={isRestoring || historyPointer >= history.length - 1} onClick={() => { void redo(); setToolsOpen(false); }}>Redo</Button>
+                  </div>
+                  {currentProject && <p className="text-xs text-slate-400">Project changes save immediately. Undo and Redo are available for local annotations.</p>}
+                </div>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">More</p>
+                  <Button variant="outline" className="h-11 w-full justify-start" onClick={() => { setToolsOpen(false); setConfigPanelOpen(true); }}>
+                    <Settings className="h-4 w-4" /> Model settings
+                  </Button>
+                  <Button variant="outline" className="h-11 w-full justify-start" onClick={() => { setToolsOpen(false); setHelpOpen(true); }}>
+                    <HelpCircle className="h-4 w-4" /> How to use
+                  </Button>
+                  <Button variant="outline" className="h-11 w-full justify-start" asChild>
+                    <a href="https://github.com/Dennis-J-Carroll/mechmap_viz" target="_blank" rel="noopener noreferrer">
+                      <Github className="h-4 w-4" /> View on GitHub
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </header>
 
       {/* Main Content */}
       <main className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar — hidden on mobile, visible on tablet and desktop */}
+        {/* Left Sidebar — compact layouts use the Stats tab */}
         <aside
           role="complementary"
           aria-label="Legend and statistics"
-          className="md:w-56 lg:w-64 border-r border-[rgba(0,188,212,0.1)] bg-[#0f1419]/30 hidden md:block overflow-y-auto shrink-0"
+          className="w-64 border-r border-[rgba(0,188,212,0.1)] bg-[#0f1419]/30 hidden lg:block overflow-y-auto"
         >
-          <div className="p-3 lg:p-4 space-y-4">
+          <div className="p-4 space-y-4">
             <Legend onNewCircuit={() => setCircuitModalOpen(true)} />
             <Stats />
           </div>
@@ -340,12 +382,10 @@ export default function Home() {
                 }
               }}
               className={cn(
-                'flex flex-col items-center justify-center gap-0.5 min-h-11 min-w-20 px-4 py-1.5 rounded-lg transition-colors touch-manipulation',
-                mobileTab === id
-                  ? 'text-[#00bcd4] bg-[rgba(0,188,212,0.12)] font-medium'
-                  : 'text-slate-300 hover:text-slate-100'
+                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-4 py-1 transition-colors',
+                visibleMobileTab === id ? 'bg-[#00bcd4]/10 text-[#00bcd4]' : 'text-djc-muted-text hover:text-slate-300'
               )}
-              aria-current={mobileTab === id ? 'page' : undefined}
+              aria-current={visibleMobileTab === id ? 'page' : undefined}
             >
               {icon}
               <span className="text-xs leading-none">{label}</span>
@@ -356,8 +396,8 @@ export default function Home() {
 
       {/* Footer */}
       <footer className="border-t border-[rgba(0,188,212,0.1)] bg-[#0f1419]/30 py-2">
-        <div className="container mx-auto px-3 sm:px-4 flex items-center justify-between text-xs text-slate-400">
-          <span className="truncate">Mech Interp Viz — Mechanistic Interpretability Research</span>
+        <div className="container mx-auto px-4 flex items-center justify-between text-xs text-djc-muted-text">
+          <span>Mech Interp Viz — Mechanistic Interpretability Research</span>
           <AutoBackupIndicator />
         </div>
       </footer>

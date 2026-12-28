@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import { useTransformerStore } from '@/lib/store';
+import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -13,7 +15,8 @@ import {
 import { PREDEFINED_TAGS } from '@/types/transformer';
 
 export function BatchToolbar() {
-  const { batchSelected, applyBatchAnnotation, clearBatch, pushSnapshot, commitSnapshot, deleteAnnotation } = useTransformerStore();
+  const { batchSelected, annotations, currentProject, syncFromProject, applyBatchAnnotation, clearBatch, pushSnapshot, deleteAnnotation } = useTransformerStore();
+  const [isDeleting, setIsDeleting] = useState(false);
 
   if (batchSelected.size < 2) return null;
 
@@ -25,11 +28,36 @@ export function BatchToolbar() {
     await applyBatchAnnotation({ tag });
   };
 
-  const handleDeleteAll = () => {
-    pushSnapshot();
-    batchSelected.forEach((key) => deleteAnnotation(key));
-    commitSnapshot();
+  const handleDeleteAll = async () => {
+    if (!currentProject) {
+      pushSnapshot();
+      batchSelected.forEach((key) => deleteAnnotation(key));
+      pushSnapshot();
+      clearBatch();
+      return;
+    }
+
+    setIsDeleting(true);
+    const projectId = currentProject.id;
+    const selected = Array.from(batchSelected).map((key) => annotations[key]).filter(Boolean);
+    const results = await Promise.allSettled(selected.map(async (annotation) => {
+      const response = await fetch(`/api/annotations/${annotation.id}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Failed to delete annotation');
+    }));
+    const failed = results.filter((result) => result.status === 'rejected').length;
+    try {
+      const response = await fetch(`/api/projects/${projectId}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Failed to reload project');
+      const project = await response.json();
+      if (useTransformerStore.getState().currentProject?.id === projectId) syncFromProject(project);
+    } catch {
+      toast({ title: 'Project could not be refreshed', description: 'Reload the project to see which annotations were deleted.', variant: 'destructive' });
+    }
+    if (failed) {
+      toast({ title: `${failed} annotation${failed === 1 ? '' : 's'} could not be deleted`, description: 'The project was reloaded with the changes that succeeded.', variant: 'destructive' });
+    }
     clearBatch();
+    setIsDeleting(false);
   };
 
   return (
@@ -38,7 +66,7 @@ export function BatchToolbar() {
       <span className="text-slate-600" aria-hidden="true">|</span>
 
       <Select onValueChange={handleSetImportance}>
-        <SelectTrigger className="h-8 w-36 text-xs" aria-label="Batch importance level">
+        <SelectTrigger className="h-7 w-32 text-xs" aria-label="Set importance for selected components">
           <SelectValue placeholder="Set importance" />
         </SelectTrigger>
         <SelectContent>
@@ -50,7 +78,7 @@ export function BatchToolbar() {
       </Select>
 
       <Select onValueChange={handleAddTag}>
-        <SelectTrigger className="h-8 w-36 text-xs" aria-label="Batch add tag">
+        <SelectTrigger className="h-7 w-36 text-xs" aria-label="Add tag to selected components">
           <SelectValue placeholder="Add tag" />
         </SelectTrigger>
         <SelectContent>
@@ -62,21 +90,23 @@ export function BatchToolbar() {
 
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button variant="destructive" size="sm" className="h-8 text-xs">
+          <Button variant="destructive" size="sm" className="h-7 text-xs" disabled={isDeleting}>
             Delete all
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {batchSelected.size} annotations?</AlertDialogTitle>
-            <AlertDialogDescription className="text-slate-300">
-              All selected annotations will be removed. Local changes can be reversed with Undo (Ctrl+Z).
+            <AlertDialogDescription>
+              {currentProject
+                ? 'This action cannot be undone. All selected annotations will be permanently removed from the project.'
+                : 'All selected local annotations will be removed. You can use Undo to restore them during this session.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDeleteAll}
+              onClick={() => { void handleDeleteAll(); }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete all

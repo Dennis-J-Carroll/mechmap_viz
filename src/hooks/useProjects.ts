@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { DbProject, DbAnnotation, ProjectWithAnnotations } from '@/types/api';
+import { useTransformerStore } from '@/lib/store';
 
 interface UseProjectsReturn {
   projects: DbProject[];
@@ -31,18 +32,24 @@ interface UseProjectsReturn {
     notes: string;
     tags: string[];
     importance: string;
-  }) => Promise<void>;
-  deleteAnnotation: (id: string) => Promise<void>;
+  }) => Promise<DbAnnotation | null>;
+  deleteAnnotation: (id: string) => Promise<boolean>;
   
   // Export
   exportProject: (format: 'json' | 'markdown') => Promise<void>;
 }
 
-export function useProjects(): UseProjectsReturn {
+export function useProjects(loadOnMount = true): UseProjectsReturn {
   const [projects, setProjects] = useState<DbProject[]>([]);
-  const [currentProject, setCurrentProject] = useState<ProjectWithAnnotations | null>(null);
+  const currentProject = useTransformerStore((state) => state.currentProject);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const setCurrentProject = useCallback((update: ProjectWithAnnotations | null | ((previous: ProjectWithAnnotations | null) => ProjectWithAnnotations | null)) => {
+    const state = useTransformerStore.getState();
+    const project = typeof update === 'function' ? update(state.currentProject) : update;
+    state.syncFromProject(project);
+  }, []);
 
   // Load all projects
   const loadProjects = useCallback(async () => {
@@ -102,7 +109,7 @@ export function useProjects(): UseProjectsReturn {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [setCurrentProject]);
 
   // Update project
   const updateProject = useCallback(async (id: string, data: Partial<DbProject>) => {
@@ -124,7 +131,7 @@ export function useProjects(): UseProjectsReturn {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     }
-  }, [currentProject]);
+  }, [currentProject, setCurrentProject]);
 
   // Delete project
   const deleteProject = useCallback(async (id: string) => {
@@ -141,7 +148,7 @@ export function useProjects(): UseProjectsReturn {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
     }
-  }, [currentProject]);
+  }, [currentProject, setCurrentProject]);
 
   // Save annotation
   const saveAnnotation = useCallback(async (annotation: {
@@ -151,8 +158,8 @@ export function useProjects(): UseProjectsReturn {
     notes: string;
     tags: string[];
     importance: string;
-  }) => {
-    if (!currentProject) return;
+  }): Promise<DbAnnotation | null> => {
+    if (!currentProject) return null;
     setError(null);
     try {
       const response = await fetch(`/api/projects/${currentProject.id}/annotations`, {
@@ -179,13 +186,15 @@ export function useProjects(): UseProjectsReturn {
         }
         return { ...prev, annotations: [...prev.annotations, saved] };
       });
+      return saved;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
+      return null;
     }
-  }, [currentProject]);
+  }, [currentProject, setCurrentProject]);
 
   // Delete annotation
-  const deleteAnnotation = useCallback(async (id: string) => {
+  const deleteAnnotation = useCallback(async (id: string): Promise<boolean> => {
     setError(null);
     try {
       const response = await fetch(`/api/annotations/${id}`, {
@@ -199,10 +208,12 @@ export function useProjects(): UseProjectsReturn {
           annotations: prev.annotations.filter((a) => a.id !== id),
         };
       });
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
+      return false;
     }
-  }, []);
+  }, [setCurrentProject]);
 
   // Export project
   const exportProject = useCallback(async (format: 'json' | 'markdown') => {
@@ -227,8 +238,8 @@ export function useProjects(): UseProjectsReturn {
 
   // Load projects on mount
   useEffect(() => {
-    loadProjects();
-  }, [loadProjects]);
+    if (loadOnMount) void loadProjects();
+  }, [loadOnMount, loadProjects]);
 
   return {
     projects,

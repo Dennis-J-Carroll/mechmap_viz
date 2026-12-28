@@ -56,6 +56,7 @@ export function ProjectSelector() {
     projects,
     currentProject,
     isLoading,
+    error,
     createProject,
     loadProject,
     deleteProject,
@@ -109,11 +110,11 @@ export function ProjectSelector() {
   }, [deleteProjectId, deleteProject]);
 
   return (
-    <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+    <div className="flex min-w-0 items-center gap-2">
       {/* Connection Status */}
-      <div className="hidden 2xl:flex items-center gap-1.5 text-xs text-slate-300">
-        <Database className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-        <span className="max-w-[140px] truncate">
+      <div className="hidden max-w-40 items-center gap-1 text-xs text-djc-muted-text xl:flex">
+        <Database className="h-3 w-3" />
+        <span className="truncate">
           {currentProject ? currentProject.name : 'No project'}
         </span>
         {currentProject && (
@@ -126,36 +127,20 @@ export function ProjectSelector() {
       {/* Project Dropdown */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={isLoading}
-            className="h-11 px-3.5 text-sm xl:h-8 xl:px-3 xl:text-xs flex-1 md:flex-none touch-manipulation"
-          >
-            <FolderOpen className="h-4 w-4 mr-1.5 shrink-0" aria-hidden="true" />
-            <span className="truncate max-w-[140px]">
-              {currentProject ? currentProject.name : 'Projects'}
-            </span>
-            <ChevronDown className="h-3.5 w-3.5 ml-1 shrink-0" aria-hidden="true" />
+          <Button variant="outline" size="sm" disabled={isLoading} className="h-11 w-11 p-0 xl:h-8 xl:w-auto xl:px-3" aria-label="Projects">
+            <FolderOpen className="h-4 w-4 xl:mr-1" />
+            <span className="hidden xl:inline">Projects</span>
+            <ChevronDown className="ml-1 hidden h-3 w-3 xl:inline" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-64 max-w-[calc(100vw-1.5rem)]">
-          <div className="px-2.5 py-1.5 text-xs text-slate-300 border-b border-slate-800 flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 truncate">
-              <Database className="h-3.5 w-3.5 text-slate-400 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {currentProject ? currentProject.name : 'Local mode (no project)'}
-              </span>
-            </span>
-            {currentProject && (
-              <Badge variant="secondary" className="text-[11px] shrink-0">
-                {currentProject.annotations?.length || 0}
-              </Badge>
-            )}
+        <DropdownMenuContent align="end" className="w-56">
+          {error && <p role="alert" className="px-2 py-2 text-xs text-red-400">{error}. Try again.</p>}
+          <div className="truncate px-2 py-2 text-xs text-slate-400 xl:hidden">
+            {currentProject ? currentProject.name : 'No project selected'}
           </div>
           {projects.length === 0 ? (
-            <div className="px-3 py-4 text-center text-sm text-slate-300">
-              <CloudOff className="h-8 w-8 mx-auto mb-2 text-slate-400" aria-hidden="true" />
+            <div className="px-2 py-4 text-center text-sm text-djc-muted-text">
+              <CloudOff className="h-8 w-8 mx-auto mb-2 opacity-50" />
               <p>No projects yet</p>
               <p className="text-xs text-slate-400 mt-0.5">Create one to get started</p>
             </div>
@@ -195,18 +180,29 @@ export function ProjectSelector() {
               )}
             </>
           )}
+          <DropdownMenuSeparator className="xl:hidden" />
+          <DropdownMenuItem className="min-h-11 xl:hidden" onSelect={() => setIsCreateOpen(true)}>
+            <Plus className="mr-2 h-4 w-4" />
+            New Project
+          </DropdownMenuItem>
+          {currentProject && (
+            <>
+              <DropdownMenuItem className="min-h-11 xl:hidden" onSelect={() => exportProject('json')}>
+                <FileJson className="mr-2 h-4 w-4" /> Export as JSON
+              </DropdownMenuItem>
+              <DropdownMenuItem className="min-h-11 xl:hidden" onSelect={() => exportProject('markdown')}>
+                <FileText className="mr-2 h-4 w-4" /> Export as Markdown
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
       {/* Create Project Dialog */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
         <DialogTrigger asChild>
-          <Button
-            variant="default"
-            size="sm"
-            className="h-11 px-3.5 text-sm xl:h-8 xl:px-3 xl:text-xs flex-1 md:flex-none touch-manipulation"
-          >
-            <Plus className="h-4 w-4 mr-1.5 shrink-0" aria-hidden="true" />
+          <Button variant="default" size="sm" className="hidden xl:inline-flex">
+            <Plus className="h-4 w-4 mr-1" />
             New Project
           </Button>
         </DialogTrigger>
@@ -252,11 +248,7 @@ export function ProjectSelector() {
                 value={newProject.modelName}
                 onValueChange={handlePresetChange}
               >
-                <SelectTrigger
-                  id="project-model-preset"
-                  aria-label="Model Preset"
-                  className="w-full"
-                >
+                <SelectTrigger id="project-model-preset">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -305,7 +297,8 @@ export function ProjectSelector() {
               </div>
             </div>
           </div>
-          <DialogFooter className="gap-2 sm:gap-2">
+          {error && <p role="alert" className="text-sm text-red-400">{error}. Try again.</p>}
+          <DialogFooter>
             <Button
               variant="outline"
               onClick={() => setIsCreateOpen(false)}
@@ -328,12 +321,8 @@ export function ProjectSelector() {
       {currentProject && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-11 px-3 text-sm md:h-10 xl:h-8 xl:text-xs touch-manipulation"
-            >
-              <Download className="h-4 w-4 mr-1.5 shrink-0" aria-hidden="true" />
+            <Button variant="outline" size="sm" className="hidden xl:inline-flex">
+              <Download className="h-4 w-4 mr-1" />
               Export
               <ChevronDown className="h-3.5 w-3.5 ml-1 shrink-0" aria-hidden="true" />
             </Button>
