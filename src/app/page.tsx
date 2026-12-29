@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useCircuits } from '@/hooks/useCircuits';
 import { TransformerVisualization, AnnotationPanel, ConfigPanel, Legend, Stats, ProjectSelector, LayeredNetworkIcon, UndoRedo, SearchBar, AutoBackupIndicator, MobileAnnotationDrawer, CircuitTemplates, CircuitBuildBanner } from '@/components/transformer';
 import { Button } from '@/components/ui/button';
 import { useTransformerStore } from '@/lib/store';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { Github, HelpCircle, LayoutGrid, AlignJustify, Layers, PenLine, BarChart3, Menu, Settings } from 'lucide-react';
+import { Github, HelpCircle, LayoutGrid, AlignJustify, Layers, PenLine, BarChart3, Menu, Settings, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   Tooltip,
@@ -168,6 +169,12 @@ export default function Home() {
           </div>
 
           <div className="hidden items-center gap-2 xl:col-start-5 xl:row-start-1 xl:flex">
+            <Button variant="outline" size="sm" asChild className="border-djc-border text-djc-cyan hover:bg-djc-cyan/10">
+              <Link href="/full-neuron">
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                Learn
+              </Link>
+            </Button>
             {/* Help Dialog */}
             <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
               <DialogTrigger asChild>
@@ -291,6 +298,11 @@ export default function Home() {
                 </div>
                 <div className="space-y-2">
                   <p className="text-sm font-medium">More</p>
+                  <Button variant="outline" className="h-11 w-full justify-start" asChild>
+                    <Link href="/full-neuron" onClick={() => setToolsOpen(false)}>
+                      <BookOpen className="h-4 w-4" /> Explore circuits
+                    </Link>
+                  </Button>
                   <Button variant="outline" className="h-11 w-full justify-start" onClick={() => { setToolsOpen(false); setConfigPanelOpen(true); }}>
                     <Settings className="h-4 w-4" /> Model settings
                   </Button>
@@ -391,6 +403,13 @@ export default function Home() {
               <span className="text-xs leading-none">{label}</span>
             </button>
           ))}
+          <Link
+            href="/full-neuron"
+            className="flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-4 py-1 text-djc-muted-text hover:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-djc-cyan"
+          >
+            <BookOpen className="h-5 w-5" aria-hidden="true" />
+            <span className="text-xs leading-none">Learn</span>
+          </Link>
         </nav>
       )}
 
