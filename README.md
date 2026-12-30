@@ -26,6 +26,11 @@ An interactive visualization and annotation platform for mechanistic interpretab
 - Confidence levels: *Verified*, *Likely*, *Speculative*
 - Circuit types: *Induction*, *Factual Recall*, *Copy*, *Inhibition*, *Boosting*
 
+### Guided Circuit Map
+- Open `/full-neuron` from the workbench to explore a GPT-2 Small schematic with 144 attention heads, 12 MLP blocks, and residual-stream markers.
+- Follow guided IOI, induction, and Greater-Than tours; use Learn, Ledger, and Inspect panels to move from mechanism basics to component evidence.
+- Confidence labels distinguish findings reported in papers from illustrative links. The map does not run GPT-2 or display individual neuron activations.
+
 ### 👥 Collaborative Research
 - **Contributor profiles** for multi-researcher projects
 - **Comments & discussions** on annotations and circuits
@@ -127,21 +132,20 @@ mechmap-viz/
 
 ## 🔬 Research Context
 
-This tool is designed for **mechanistic interpretability** research — the study of what individual components inside neural networks actually *do*. Key concepts:
+This tool supports **mechanistic interpretability** research: testing how model components contribute to a particular behavior. Key concepts:
 
-- **Attention Heads**: Each performs a specific computation (copying tokens, tracking positions, implementing induction, etc.)
-- **MLP Blocks**: Process information between attention layers (factual storage, feature computation)
-- **Circuits**: Functional pathways where multiple components work together to produce behavior
-- **Superposition**: Features may be distributed across multiple components
+- **Attention heads**: Route information between current and earlier token positions; a head's observed role depends on task and context.
+- **MLP blocks**: Transform each token position's residual vector. Their internal neurons and learned features are distinct from attention heads.
+- **Circuits**: Candidate paths linking components to a chosen behavior and metric; intervention helps test causal claims.
+- **Superposition**: Multiple features can share model dimensions, so one neuron need not correspond to one concept.
 
-### Example Circuits to Discover
+### Guided examples
 
-| Circuit | Components | Function |
-|---------|-----------|----------|
-| **Induction** | L1H7 → L5H5 | Copy patterns seen before |
-| **IOI (Indirect Object)** | L9H8, L10H7 | Track which name goes where |
-| **Factual Recall** | L15-MLP → L20H3 | Retrieve stored facts |
-| **Greater-Than** | L8H11, L9H1 | Compare numerical quantities |
+| Example | What the map teaches | Primary source |
+|---------|----------------------|----------------|
+| **IOI** | Duplicate-token, S-inhibition, and name-mover roles in an indirect-object task | [Wang et al.](https://arxiv.org/abs/2211.00593) |
+| **Induction** | Prefix matching and copying; the drawn previous-token-to-induction pair is illustrative | [Olsson et al.](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html) |
+| **Greater-Than** | Year-suffix information flow and MLP contributions to later-ending preference | [Hanna et al.](https://arxiv.org/abs/2305.00586) |
 
 ## 🛠️ Tech Stack
 
